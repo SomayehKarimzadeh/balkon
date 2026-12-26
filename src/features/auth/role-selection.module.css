@@ -1,0 +1,195 @@
+.dialog {
+  width: min(490px, calc(100% - 32px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 25px 80px #09233f25;
+}
+.dialog::backdrop {
+  background: #061b32a6;
+}
+.content {
+  padding: 32px;
+}
+.stepLabel {
+  color: var(--brand-strong);
+  font-size: 11px;
+}
+.content h2 {
+  font-size: 25px;
+  line-height: 1.8;
+  margin-top: 9px;
+  font-weight: 750;
+}
+.description {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2.2;
+  margin-top: 11px;
+}
+.options {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+}
+.option:has(input:checked) {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 1px var(--brand-strong);
+}
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 4px;
+}
+.option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-strong);
+}
+.optionIcon {
+  width: 42px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.optionText strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.optionText > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 2;
+}
+.previewNote {
+  color: var(--muted);
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 10px;
+  line-height: 2;
+  margin-top: 20px;
+}
+.confirm {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 20px;
+}
+.confirm:disabled {
+  background: #e6eaf0;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.status {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 2;
+}
+.status:not(:empty) {
+  margin-top: 12px;
+}
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 17px;
+  max-width: 880px;
+  padding: 20px 24px;
+  margin: 0 auto 25px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.preview h2 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.preview p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+  line-height: 2;
+}
+.previewButton {
+  min-height: 44px;
+  padding: 10px 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--brand-strong);
+  font-size: 11px;
+  font-weight: 550;
+}
+@media (max-width: 520px) {
+  .content {
+    padding: 27px 22px;
+  }
+  .content h2 {
+    font-size: 22px;
+  }
+  .option {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .optionIcon {
+    width: 34px;
+    height: 38px;
+  }
+  .optionText strong {
+    font-size: 13px;
+  }
+  .optionText > span {
+    font-size: 10px;
+  }
+  .preview {
+    padding: 18px;
+  }
+  .previewButton {
+    width: 100%;
+  }
+}

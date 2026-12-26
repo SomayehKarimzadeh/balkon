@@ -1,0 +1,148 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.card {
+  --stat-color: #326bc0;
+  --stat-soft: #edf4ff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 18px;
+  border: 1px solid #e1e8f1;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff 65%, #f8fafd);
+  box-shadow: 0 3px 12px #16365304;
+}
+.card[data-tone="green"] {
+  --stat-color: #18866b;
+  --stat-soft: #eaf7f2;
+}
+.card[data-tone="violet"] {
+  --stat-color: #7a60b4;
+  --stat-soft: #f3effa;
+}
+.card[data-tone="amber"] {
+  --stat-color: #a76c19;
+  --stat-soft: #fff6e6;
+}
+.label,
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #60738a;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--stat-color) 9%, transparent);
+  border-radius: 12px;
+  color: var(--stat-color);
+  background: var(--stat-soft);
+}
+.value {
+  margin: 0;
+  color: #193c5b;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.unavailable {
+  margin: 0;
+  color: #7b899b;
+  font-size: 12px;
+  line-height: 2;
+}
+.group {
+  grid-column: span 2;
+  gap: 14px;
+}
+.groupTitle {
+  color: #294762;
+  font-weight: 600;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f6;
+}
+.pair > div {
+  min-width: 0;
+}
+.pair > div + div {
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid #e8edf4;
+}
+.pair > div:first-child {
+  padding-inline-end: 12px;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+.metric .label {
+  flex: 1;
+  font-size: 11px;
+}
+.metric .value {
+  font-size: 23px;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #7b899b;
+  font-size: 10px;
+  line-height: 1.9;
+  padding-inline: 3px;
+}
+.note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .card {
+    grid-column: span 3;
+  }
+  .group {
+    grid-column: span 4;
+  }
+}
+@media (max-width: 479px) {
+  .grid {
+    gap: 10px;
+  }
+  .card {
+    padding: 14px;
+    min-height: 124px;
+  }
+  .label {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .metric .label {
+    flex-wrap: nowrap;
+  }
+  .group {
+    min-height: auto;
+  }
+}
