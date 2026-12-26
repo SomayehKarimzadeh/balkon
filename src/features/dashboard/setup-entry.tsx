@@ -5,10 +5,13 @@ import { ArrowLeft, FileSpreadsheet, Rocket, Zap } from "lucide-react";
 import { SetupDialog } from "./setup-dialog";
 import styles from "./setup.module.css";
 
-export function SetupEntry() {
+export function SetupEntry({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className={styles.entry} aria-label="دسترسی سریع">
+    <section
+      className={`${styles.entry} ${compact ? styles.compactEntry : ""}`}
+      aria-label="دسترسی سریع"
+    >
       <h2 className={styles.sectionTitle}>
         <Zap size={17} aria-hidden="true" />
         دسترسی سریع

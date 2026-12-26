@@ -1,6 +1,9 @@
 ﻿"use client";
-import { FinanceSummary } from "./finance-summary";
+import { FinanceSummary, FinanceBalanceNumbers } from "./finance-summary";
+import { FinanceCollection } from "./finance-collection";
 import { SetupEntry } from "./setup-entry";
+import readable from "./readable-panel.module.css";
+import more from "./more-panel.module.css";
 import { ManagerOverview, type PanelTicket, type Destination } from "./manager-overview";
 import { initialTickets } from "./demo-data";
 import { Ledger, type Movement } from "./trial-ledger";
@@ -200,7 +203,7 @@ function PanelWorkspace({
   return (
     <div
       dir="rtl"
-      className="min-h-dvh bg-[#f3f6fa] text-ink [--border:#e4e9ef] [--secondary:#586b80] [--positive:#148264] [--negative:#aa3030]"
+      className={`${readable.panel} min-h-dvh bg-[#f3f6fa] text-ink [--border:#e4e9ef] [--secondary:#586b80] [--positive:#148264] [--negative:#aa3030]`}
     >
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-3 py-2 sm:px-6 sm:py-3">
@@ -267,8 +270,10 @@ function PanelWorkspace({
         className={
           "mx-auto grid grid-cols-1 gap-3 px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 " +
           (overview
-            ? "max-w-[1320px] gap-2! sm:gap-3! [&_h2]:text-[15px]! [&_h2]:leading-6! [&_h2]:font-bold!"
-            : "max-w-4xl")
+            ? "max-w-[1320px] [&_h2]:font-bold!"
+            : current === "more"
+              ? "max-w-6xl"
+              : "max-w-4xl")
         }
       >
         <div className="flex items-center justify-between gap-2">
@@ -288,11 +293,11 @@ function PanelWorkspace({
             </button>
           )}
         </div>
-        {current === "home" && buildingStats}
-        {manager && (overview || current === "finance") && permissions.financeSummary && (
+        {current === "home" && !overview && buildingStats}
+        {manager && current === "finance" && permissions.financeSummary && (
           <FinanceSummary contextCode={data.selectedContext.contextCode} />
         )}
-        {manager && current === "home" && <SetupEntry />}
+        {manager && current === "home" && !overview && <SetupEntry />}
         {!overview &&
           (current === "finance" ||
             current === "tickets" ||
@@ -305,13 +310,18 @@ function PanelWorkspace({
           )}
         {overview && (
           <>
-            <p className="text-xs text-amber-900">بخش آزمایشی · آمار و عملیات زیر نمونه‌اند.</p>
             <ManagerOverview
+              buildingStats={buildingStats}
+              setup={<SetupEntry compact />}
               finance={can("finance")}
               access={permissions}
               support={can("tickets")}
               units={permissions.buildingDetails}
-              money={money}
+              financeSummary={
+                permissions.financeSummary ? (
+                  <FinanceBalanceNumbers contextCode={data.selectedContext.contextCode} />
+                ) : null
+              }
               entries={entries}
               tickets={tickets}
               latest={posts[0]?.title}
@@ -362,6 +372,7 @@ function PanelWorkspace({
         {current === "finance" && (
           <>
             {summary}
+            {manager && can("finance") && <FinanceCollection access={permissions} go={go} />}
             {manager ? (
               <Ledger
                 access={permissions}
@@ -380,12 +391,7 @@ function PanelWorkspace({
             )}
           </>
         )}
-        {current === "building" && !permissions.buildingDetails && (
-          <>
-            {buildingStats}
-            {access}
-          </>
-        )}
+        {current === "building" && !permissions.buildingDetails && <>{buildingStats}</>}
         {current === "building" && permissions.buildingDetails && (
           <>
             <section className={box}>
@@ -479,18 +485,40 @@ function PanelWorkspace({
           </section>
         )}
         {(current === "more" || !current) && (
-          <>
+          <div className={more.layout}>
             {access}
-            <div className={box + " grid gap-2"}>
-              <Link className={primary} href={routes.profile}>
-                پروفایل من
+            <section className={`${more.card} ${more.account}`} aria-label="تنظیمات حساب">
+              <h2 className="font-bold">حساب کاربری</h2>
+              <Link className={more.accountRow} href={routes.profile}>
+                <span className={more.accountIcon}>
+                  <UserRound size={22} aria-hidden="true" />
+                </span>
+                <span className={more.accountText}>
+                  <strong>پروفایل من</strong>
+                  <small>مشاهده و ویرایش اطلاعات شخصی</small>
+                </span>
+                <ArrowLeft size={18} aria-hidden="true" />
               </Link>
-              <button className="min-h-11" onClick={() => setPicker(true)}>
-                تغییر ساختمان یا نقش
+              <button
+                type="button"
+                className={more.accountRow}
+                onClick={() => setPicker(true)}
+                aria-haspopup="dialog"
+              >
+                <span className={more.accountIcon}>
+                  <Building2 size={22} aria-hidden="true" />
+                </span>
+                <span className={more.accountText}>
+                  <strong>تغییر ساختمان یا نقش</strong>
+                  <small>انتخاب ساختمان و مسئولیت فعال</small>
+                </span>
+                <ArrowLeft size={18} aria-hidden="true" />
               </button>
-              <LogoutButton />
-            </div>
-          </>
+              <div className={more.logoutArea}>
+                <LogoutButton />
+              </div>
+            </section>
+          </div>
         )}
       </main>
       {menu.length > 0 && (

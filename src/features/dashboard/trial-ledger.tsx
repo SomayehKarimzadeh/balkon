@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { normalizeDigits } from "@/features/auth/validation";
 import { units, formatNumber as fa, debtors } from "./demo-data";
+import { ArrowDownLeft, ArrowUpRight, ReceiptText } from "lucide-react";
+import { Modal } from "./modal";
+import styles from "./finance-actions.module.css";
 
 export type Movement = { title: string; delta: number };
 const input = "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 px-3 text-base!";
@@ -98,30 +101,68 @@ export function Ledger({
     !access.expense || (initialMode === "income" && access.income),
   );
   const [error, setError] = useState("");
+  const [chargeOpen, setChargeOpen] = useState(false);
   const label = income ? "دریافت" : "هزینه";
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-3 font-bold">صندوق آزمایشی</h2>
-      <div className="flex rounded-xl bg-slate-100 p-1">
+    <section className={styles.section} aria-label="عملیات مالی">
+      <div className={styles.header}>
+        <h2 className="font-bold">عملیات مالی</h2>
+        <span className={styles.badge}>آزمایشی · بدون ثبت واقعی</span>
+      </div>
+      <div className={styles.actions} role="group" aria-label="انتخاب عملیات مالی">
         {[false, true].map((value) => (
           <button
             key={String(value)}
             disabled={value ? !access.income : !access.expense}
-            aria-pressed={income === value}
-            className="disabled:opacity-40 disabled:cursor-not-allowed! min-h-11 flex-1 rounded-lg text-sm! aria-pressed:bg-white aria-pressed:font-bold! aria-pressed:text-brand aria-pressed:shadow-sm"
+            type="button"
+            aria-pressed={income === value && (value ? access.income : access.expense)}
+            className={styles.action}
+            data-tone={value ? "income" : "expense"}
             onClick={() => {
               setIncome(value);
               setError("");
             }}
           >
-            {value ? "دریافت" : "هزینه"}
+            <span className={styles.icon}>
+              {value ? (
+                <ArrowDownLeft size={19} aria-hidden="true" />
+              ) : (
+                <ArrowUpRight size={19} aria-hidden="true" />
+              )}
+            </span>
+            <span className={styles.actionText}>
+              <strong>{value ? "ثبت دریافت" : "ثبت هزینه"}</strong>
+              <span className={styles.hint}>
+                {income === value && (value ? access.income : access.expense)
+                  ? "✓ انتخاب شده"
+                  : value
+                    ? "ورود وجه به صندوق"
+                    : "پرداخت هزینه ساختمان"}
+              </span>
+            </span>
           </button>
         ))}
+        <button
+          type="button"
+          disabled={!access.charge}
+          className={styles.action}
+          data-tone="charge"
+          onClick={() => setChargeOpen(true)}
+          aria-haspopup="dialog"
+        >
+          <span className={styles.icon}>
+            <ReceiptText size={20} aria-hidden="true" />
+          </span>
+          <span className={styles.actionText}>
+            <strong>محاسبه شارژ</strong>
+            <span className={styles.hint}>تقسیم هزینه بین واحدها</span>
+          </span>
+        </button>
       </div>
       {(income ? access.income : access.expense) && (
         <form
           key={label}
-          className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+          className={styles.form}
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -141,22 +182,29 @@ export function Ledger({
             form.reset();
           }}
         >
-          <input
-            name="title"
-            className={input}
-            required
-            maxLength={70}
-            placeholder={"شرح " + label}
-            aria-label={"شرح " + label}
-          />
-          <input
-            className={input}
-            required
-            name="amount"
-            inputMode="numeric"
-            placeholder="مبلغ به تومان"
-            aria-label="مبلغ به تومان"
-          />
+          <h3>ثبت آزمایشی {label}</h3>
+          <label className={styles.field}>
+            شرح {label}
+            <input
+              name="title"
+              className={input}
+              required
+              maxLength={70}
+              placeholder={"شرح " + label}
+              aria-label={"شرح " + label}
+            />
+          </label>
+          <label className={styles.field}>
+            مبلغ (تومان)
+            <input
+              className={input}
+              required
+              name="amount"
+              inputMode="numeric"
+              placeholder="مبلغ به تومان"
+              aria-label="مبلغ به تومان"
+            />
+          </label>
           {error && (
             <p role="alert" className="text-sm text-red-700 sm:col-span-2">
               {error}
@@ -185,7 +233,18 @@ export function Ledger({
           ))}
         </div>
       )}
-      {access.charge && <ChargePreview advanced={access.advanced} />}
+      {access.charge && chargeOpen && (
+        <Modal
+          title="تقسیم هزینه بین واحدها"
+          description="آزمایشی · بدون صدور بدهی واقعی"
+          onClose={() => setChargeOpen(false)}
+          compact
+        >
+          <div className="px-5 pb-5">
+            <ChargePreview advanced={access.advanced} expanded />
+          </div>
+        </Modal>
+      )}
       {access.reports && (
         <details
           id="dues-list"

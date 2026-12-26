@@ -1,0 +1,53 @@
+.panel {
+  font-size: 16px;
+  line-height: 1.9;
+  --muted: #4b5e73;
+}
+.panel :is(p, label, small, time, summary, dt) {
+  font-size: max(14px, 0.875rem);
+  line-height: 1.9;
+}
+.panel :is(button, input, select, summary) {
+  min-height: 48px;
+  font-size: 15px !important;
+}
+.panel button {
+  white-space: normal;
+}
+.panel :is(button, a, input, select, summary):focus-visible {
+  outline: 3px solid #185bb0;
+  outline-offset: 3px;
+}
+.panel h1 {
+  font-size: 22px !important;
+}
+.panel h2 {
+  font-size: 18px !important;
+  line-height: 1.8 !important;
+}
+.panel h3 {
+  font-size: 16px;
+}
+.panel dt {
+  font-size: 16px;
+}
+.panel main {
+  row-gap: 20px !important;
+}
+.panel :global(.text-xs),
+.panel :global(.text-muted),
+.panel small {
+  font-size: 14px;
+}
+.panel nav a,
+.panel nav button {
+  min-height: 52px;
+}
+@media (max-width: 479px) {
+  .panel h1 {
+    font-size: 20px !important;
+  }
+  .panel header > div {
+    flex-wrap: wrap;
+  }
+}

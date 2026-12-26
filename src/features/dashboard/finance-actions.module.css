@@ -1,0 +1,133 @@
+.section {
+  min-width: 0;
+  border: 1px solid #dce5ef;
+  border-radius: 20px;
+  padding: 20px;
+  background: white;
+  color: #193c5b;
+}
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.badge {
+  border-radius: 8px;
+  background: #fff5df;
+  color: #79500e;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.action {
+  --action-color: #b34a42;
+  --action-soft: #fff1ef;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 88px;
+  border: 1px solid #d6e0ec;
+  border-radius: 14px;
+  padding: 16px;
+  background: #fff;
+  color: #193c5b;
+  text-align: start;
+  cursor: pointer;
+}
+.action[data-tone="income"] {
+  --action-color: #18785f;
+  --action-soft: #eaf8f1;
+}
+.action[data-tone="charge"] {
+  --action-color: #90601b;
+  --action-soft: #fff6e6;
+}
+.action:hover:not(:disabled) {
+  background: #f6f9fd;
+  border-color: #91aac5;
+}
+.action[aria-pressed="true"]:not(:disabled) {
+  border: 2px solid #285e99;
+  background: #f0f6ff;
+  padding: 15px;
+}
+.action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.action:focus-visible {
+  outline: 3px solid #285e99;
+  outline-offset: 3px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  color: var(--action-color);
+  background: var(--action-soft);
+}
+.actionText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.actionText strong {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.hint {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #4b5e73;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  border-top: 1px solid #e1e8f0;
+  padding-top: 20px;
+}
+.form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: #304c67;
+  font-size: 16px;
+}
+.field input {
+  min-height: 52px;
+}
+@media (max-width: 639px) {
+  .section {
+    padding: 16px;
+  }
+  .actions,
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .action {
+    min-height: 76px;
+  }
+  .form button,
+  .form p {
+    grid-column: 1 / -1;
+  }
+}

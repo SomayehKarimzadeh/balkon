@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import styles from "./building-overview.module.css";
+import { displayDate } from "@/lib/display-date";
 
 async function loadOverview(): Promise<{
   building: Record<string, unknown>;
@@ -103,10 +104,7 @@ export async function BuildingOverview() {
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           {data.asOfDate && (
             <span>
-              تا تاریخ{" "}
-              <time dateTime={data.asOfDate} dir="ltr">
-                {data.asOfDate}
-              </time>
+              تا تاریخ <time dateTime={data.asOfDate}>{displayDate(data.asOfDate)}</time>
             </span>
           )}
           {data.checkedAt && Number.isFinite(Date.parse(data.checkedAt)) && (

@@ -1,29 +1,12 @@
-﻿"use client";
+"use client";
 import type { PanelAccess } from "./panel-access";
-import { useState } from "react";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ArrowLeft,
-  Building2,
-  Check,
-  ClipboardList,
-  Copy,
-  FileSpreadsheet,
-  House,
-  MessageSquareText,
-  Megaphone,
-  ReceiptText,
-  Wallet,
-  Users,
-  TrendingUp,
-  LifeBuoy,
-} from "lucide-react";
-import { building, debtors, formatNumber as fa } from "./demo-data";
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, Building2, ClipboardList, FileSpreadsheet, Megaphone } from "lucide-react";
+import { building, formatNumber as fa } from "./demo-data";
 import type { Movement } from "./trial-ledger";
-import { ChargePreview } from "./trial-ledger";
 import { Modal } from "./modal";
 import { SetupDialog } from "./setup-dialog";
+import home from "./home-overview.module.css";
 
 export type PanelTicket = {
   title: string;
@@ -36,21 +19,6 @@ export type Destination =
   "expense" | "income" | "building" | "notice" | "tickets" | "debtors" | "finance";
 const surface =
   "min-w-0 rounded-2xl border border-slate-200/90 bg-white shadow-[0_3px_10px_#0c294408]";
-const heading =
-  "flex min-h-13 items-center justify-between gap-2 border-b border-slate-100 px-4 text-sm font-bold";
-const link = "flex min-h-11 items-center gap-1 text-xs! font-semibold! text-brand hover:underline";
-const outstanding = debtors.reduce((sum, d) => sum + d.amount, 0);
-const waived = 1;
-const billed = 22;
-const paid = billed - debtors.length - waived;
-const rate = Math.round((paid / billed) * 100);
-const breakdown = [
-  { label: "پرداخت‌شده", count: paid, color: "#0b9577" },
-  { label: "معوق", count: debtors.length, color: "#e35d55" },
-  { label: "بخشوده", count: waived, color: "#e8ad46" },
-];
-const debtList = [...debtors].sort((a, b) => b.amount - a.amount);
-
 function BalconySkyline() {
   return (
     <svg
@@ -107,7 +75,9 @@ function BalconySkyline() {
   );
 }
 export function ManagerOverview({
-  money,
+  buildingStats,
+  setup,
+  financeSummary,
   entries,
   tickets,
   access,
@@ -117,7 +87,9 @@ export function ManagerOverview({
   go,
   latest,
 }: {
-  money: number;
+  buildingStats?: ReactNode;
+  setup?: ReactNode;
+  financeSummary?: ReactNode;
   entries: Movement[];
   tickets: PanelTicket[];
   access: PanelAccess;
@@ -127,52 +99,15 @@ export function ManagerOverview({
   go: (to: Destination, index?: number) => void;
   latest?: string;
 }) {
-  const [dialog, setDialog] = useState<"setup" | "charge" | "occupancy" | number | null>(null);
+  const [dialog, setDialog] = useState<"setup" | "occupancy" | null>(null);
   const [onlyUrgent, setOnlyUrgent] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [manual, setManual] = useState(false);
   const open = tickets
     .map((t, index) => ({ ...t, index }))
     .filter((t) => !t.done)
     .sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
   const urgent = open.filter((t) => t.urgent).length;
   const visibleTickets = onlyUrgent ? open.filter((t) => t.urgent) : open;
-  const debtor = typeof dialog === "number" ? debtList[dialog] : null;
-  const reminder = debtor
-    ? "سلام، وقت بخیر. شارژ پرداخت‌نشدهٔ واحد " +
-      fa(debtor.unit) +
-      " برای " +
-      fa(debtor.months) +
-      " ماه، " +
-      fa(debtor.amount) +
-      " تومان است. لطفاً برای تسویه اقدام کنید. اگر پرداخت کرده‌اید، رسید را برای مدیریت بفرستید. سپاسگزاریم."
-    : "";
   const actions = [
-    ...(finance
-      ? [
-          {
-            title: "ثبت هزینه",
-            icon: ArrowUpRight,
-            allowed: access.expense,
-            color: "bg-rose-50 text-rose-700",
-            run: () => go("expense"),
-          },
-          {
-            title: "ثبت دریافت",
-            icon: ArrowDownLeft,
-            allowed: access.income,
-            color: "bg-emerald-50 text-emerald-700",
-            run: () => go("income"),
-          },
-          {
-            title: "محاسبه شارژ",
-            icon: ReceiptText,
-            allowed: access.charge,
-            color: "bg-amber-50 text-amber-800",
-            run: () => setDialog("charge"),
-          },
-        ]
-      : []),
     ...(units
       ? [
           {
@@ -185,286 +120,118 @@ export function ManagerOverview({
         ]
       : []),
   ];
-  const priorities = [
-    ...(support
-      ? [
-          {
-            label: urgent
-              ? fa(urgent) + " مورد فوری"
-              : open.length
-                ? fa(open.length) + " درخواست باز"
-                : "همهٔ درخواست‌ها رسیدگی شدند",
-            detail: open[0]
-              ? open[0].title + (open[0].unit ? " · واحد " + fa(open[0].unit) : "")
-              : "درخواست تازه‌ای ندارید",
-            icon: LifeBuoy,
-            color: urgent ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700",
-            run: () => go("tickets", open[0]?.index),
-          },
-        ]
-      : []),
-    ...(access.reports
-      ? [
-          {
-            label: fa(debtors.length) + " واحد بدهکار",
-            detail: fa(outstanding) + " تومان ماندهٔ پرداخت",
-            icon: Users,
-            color: "bg-amber-50 text-amber-800",
-            run: () => go("debtors"),
-          },
-        ]
-      : []),
-    ...(units && access.unitDetails
-      ? [
-          {
-            label: fa(building.units - building.occupied) + " واحد خالی",
-            detail:
-              fa(building.occupied) +
-              " واحد دارای ساکن · " +
-              fa(Math.round((building.occupied / building.units) * 100)) +
-              "٪ اشغال",
-            icon: House,
-            color: "bg-blue-50 text-blue-800",
-            run: () => setDialog("occupancy"),
-          },
-        ]
-      : []),
-  ];
   return (
     <>
-      <div className={"grid min-w-0 gap-3 " + (actions.length ? "lg:grid-cols-[1.4fr_1fr]" : "")}>
-        {actions.length > 0 && (
+      <div className={home.top}>
+        {(finance || units) && (
           <section
-            aria-label="دسترسی سریع"
-            className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-linear-to-bl from-[#0a2440] via-[#103656] to-[#275778] text-white shadow-sm"
+            aria-label={finance ? "وضعیت مالی ساختمان" : "اطلاعات ساختمان"}
+            className={home.hero}
           >
-            <button
-              className="relative flex min-h-28 flex-1 flex-col items-start justify-center overflow-hidden px-4 py-3 text-start sm:min-h-40 sm:px-7"
-              onClick={() => go(finance ? "finance" : "building")}
-            >
-              <BalconySkyline />
-              <span className="relative flex items-center gap-2 text-xs text-slate-100 sm:text-sm">
-                {finance ? (
-                  <Wallet size={17} className="text-amber-300" />
-                ) : (
-                  <Building2 size={17} />
+            {finance ? (
+              <button type="button" className={home.heroButton} onClick={() => go("finance")}>
+                <BalconySkyline />
+                {financeSummary || (
+                  <span className="relative py-4">گزارش مالی برای این حساب فعال نیست.</span>
                 )}
-                {finance ? "موجودی صندوق" : "اطلاعات ساختمان"}
-                <ArrowLeft size={15} />
-              </span>
-              <strong className="relative mt-1 max-w-[65%] text-xl leading-relaxed tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
-                {finance ? fa(money) : fa(building.units)}{" "}
-                <span className="text-xs font-medium sm:text-sm">{finance ? "تومان" : "واحد"}</span>
-              </strong>
-              <span className="relative mt-1 max-w-[63%] text-[11px] text-blue-100 sm:text-xs">
-                {finance
-                  ? entries.length
-                    ? fa(entries.length) + " تراکنش آزمایشی"
-                    : "بانک " + fa(building.bank) + " · نقد " + fa(building.cash)
-                  : "مشاهدهٔ واحدها و اطلاعیه‌ها"}
-              </span>
-            </button>
-            <div className="m-2 mt-0 flex gap-1 rounded-2xl border border-white/15 bg-[#071c32]/45 p-1 sm:m-3 sm:mt-0">
-              {actions.map((a) => (
-                <button
-                  key={a.title}
-                  disabled={!a.allowed}
-                  onClick={a.run}
-                  className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px]! font-semibold! transition hover:bg-white/15 active:bg-white/25 sm:py-2 sm:text-sm! xl:flex-row xl:gap-2"
-                >
-                  <span className={"rounded-xl p-1.5 " + a.color}>
-                    <a.icon size={17} />
-                  </span>
-                  {a.title}
-                </button>
-              ))}
-            </div>
+              </button>
+            ) : (
+              <button
+                className="relative flex min-h-28 flex-1 flex-col items-start justify-center overflow-hidden px-4 py-3 text-start sm:min-h-40 sm:px-7"
+                onClick={() => go("building")}
+              >
+                <BalconySkyline />
+                <span className="relative flex items-center gap-2 text-xs text-slate-100 sm:text-sm">
+                  <Building2 size={17} />
+                  اطلاعات ساختمان
+                  <ArrowLeft size={15} />
+                </span>
+                <strong className="relative mt-1 max-w-[65%] text-xl leading-relaxed tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
+                  {fa(building.units)} <span className="text-xs font-medium sm:text-sm">واحد</span>
+                </strong>
+                <span className="relative mt-1 max-w-[63%] text-[11px] text-blue-100 sm:text-xs">
+                  مشاهدهٔ واحدها و اطلاعیه‌ها
+                </span>
+              </button>
+            )}
+            {actions.length > 0 && (
+              <div className="m-2 mt-0 flex gap-1 rounded-2xl border border-white/15 bg-[#071c32]/45 p-1 sm:m-3 sm:mt-0">
+                {actions.map((a) => (
+                  <button
+                    key={a.title}
+                    disabled={!a.allowed}
+                    onClick={a.run}
+                    className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 font-semibold! transition hover:bg-slate-200/30 active:bg-slate-200/40 xl:flex-row xl:gap-2"
+                  >
+                    <span className={"rounded-xl p-1.5 " + a.color}>
+                      <a.icon size={17} />
+                    </span>
+                    {a.title}
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         )}
-        <section className={surface + " flex flex-col justify-center px-3 py-1 sm:px-5"}>
-          <h2 className="flex items-center justify-between gap-2 pt-2 pb-1">
-            پیگیری‌های امروز
-            <span className="text-[11px] font-normal text-muted">به‌ترتیب اولویت</span>
-          </h2>
-          <div className="divide-y divide-slate-100">
-            {priorities.map((p) => (
-              <button
-                key={p.label}
-                className="group flex min-h-13 w-full items-center gap-3 py-1 text-start sm:min-h-16"
-                onClick={p.run}
-              >
-                <span className={"grid size-9 shrink-0 place-items-center rounded-xl " + p.color}>
-                  <p.icon size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[13px] group-hover:text-blue-700 sm:text-sm">
-                    {p.label}
-                  </strong>
-                  <span className="block truncate text-xs text-muted">{p.detail}</span>
-                </span>
-                <ArrowLeft
-                  size={16}
-                  className="shrink-0 text-muted transition group-hover:-translate-x-1"
-                />
-              </button>
-            ))}
-          </div>
-        </section>
+        {setup}
       </div>
-      <div
-        className={
-          "order-3 grid grid-cols-1 items-start gap-3 " +
-          (support && finance ? "lg:grid-cols-[1.4fr_1fr]" : "")
-        }
-      >
+      {buildingStats && <div className={home.stats}>{buildingStats}</div>}
+      <div className="order-3 grid grid-cols-1 items-start gap-3">
         {support && (
-          <section className={surface}>
-            <div className={heading}>
-              <h2 className="flex items-center gap-2">
+          <section className={home.requests}>
+            <div className={home.requestsHeader}>
+              <h2 className={home.requestsHeading}>
                 <ClipboardList size={18} />
                 درخواست‌های فعال
+                <span className={home.demo}>آزمایشی</span>
               </h2>
-              <button className={link} onClick={() => go("tickets")}>
-                همه درخواست‌ها
+              <button className={home.allRequests} onClick={() => go("tickets")}>
+                مشاهده همه درخواست‌ها
                 <ArrowLeft size={14} />
               </button>
             </div>
-            <div className="flex items-center gap-2 px-4 pt-2">
+            <div className={home.filters}>
               {[false, true].map((flag) => (
                 <button
                   key={String(flag)}
                   aria-pressed={flag === onlyUrgent}
                   onClick={() => setOnlyUrgent(flag)}
-                  className="min-h-10 rounded-xl px-3 text-xs! font-semibold! text-muted aria-pressed:bg-brand aria-pressed:text-white"
+                  className={home.filter}
                 >
                   {flag ? "فوری" : "همه"} · {fa(flag ? urgent : open.length)}
                 </button>
               ))}
             </div>
-            <div className="divide-y divide-slate-100 px-4">
+            <div className={home.requestList}>
               {!visibleTickets.length && (
                 <p className="py-6 text-sm text-muted">
                   {onlyUrgent ? "درخواست فوری ندارید." : "همهٔ درخواست‌ها رسیدگی شده‌اند."}
                 </p>
               )}
-              {visibleTickets.slice(0, 5).map((t, i) => (
+              {visibleTickets.slice(0, 3).map((t) => (
                 <button
                   key={t.index}
                   onClick={() => go("tickets", t.index)}
-                  className={
-                    (i >= 3 ? "hidden sm:flex" : "flex") +
-                    " min-h-14 w-full items-center gap-2 py-2 text-start hover:text-blue-700"
-                  }
+                  className={home.request}
                 >
                   <span
                     className={
                       "size-2 shrink-0 rounded-full " + (t.urgent ? "bg-rose-500" : "bg-slate-300")
                     }
                   />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+                  <span className={home.requestTitle}>
                     {t.title}
                     {t.unit && (
                       <small className="block font-normal text-muted">واحد {fa(t.unit)}</small>
                     )}
                   </span>
-                  <span
-                    className={
-                      "rounded-full px-2 py-1 text-[11px] " +
-                      (t.urgent ? "bg-rose-50 text-rose-700" : "bg-sky-50 text-sky-800")
-                    }
-                  >
+                  <span className={home.status} data-urgent={!!t.urgent}>
                     {t.urgent ? "فوری" : t.status || "باز"}
                   </span>
                 </button>
               ))}
             </div>
           </section>
-        )}
-        {finance && (access.reports || access.statistics) && (
-          <>
-            <div className={surface + " overflow-hidden"}>
-              {access.statistics && (
-                <section
-                  id="collection"
-                  className="border-b border-slate-100 bg-[#f7fcfa] px-4 py-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="flex items-center gap-2">
-                      <TrendingUp size={18} className="text-emerald-700" />
-                      وصول شارژ ماه
-                    </h2>
-                    <strong className="text-xl text-emerald-800">{fa(rate)}٪</strong>
-                  </div>
-                  <div aria-hidden="true" className="my-3 flex gap-1">
-                    {breakdown.map((b) =>
-                      Array.from({ length: b.count }, (_, i) => (
-                        <span
-                          className="h-5 flex-1 rounded-[4px]"
-                          key={b.label + i}
-                          style={{ backgroundColor: b.color }}
-                        />
-                      )),
-                    )}
-                  </div>
-                  <div className="flex flex-wrap justify-between gap-1 text-[11px] sm:text-xs">
-                    {breakdown.map((b) => (
-                      <span key={b.label} className="flex items-center gap-1">
-                        <span
-                          className="size-2 rounded-full"
-                          style={{ backgroundColor: b.color }}
-                        />
-                        {b.label} {fa(b.count)}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {access.reports && (
-                <section>
-                  <div className={heading}>
-                    <h2 className="flex items-center gap-2">
-                      <Users size={18} />
-                      بدهکاران شارژ
-                    </h2>
-                    <button className={link} onClick={() => go("debtors")}>
-                      جزئیات
-                      <ArrowLeft size={14} />
-                    </button>
-                  </div>
-                  <div className="divide-y divide-slate-100 px-4">
-                    {debtList.map((d, i) => (
-                      <div key={d.unit} className="flex items-center gap-2 py-3">
-                        <span className="min-w-0 flex-1 text-[13px] font-bold">
-                          {d.name}
-                          <small className="block font-normal text-muted">
-                            واحد {fa(d.unit)} · {fa(d.months)} ماه
-                          </small>
-                        </span>
-                        <span className="text-[13px] font-bold text-rose-700">
-                          {fa(d.amount)}
-                          <small className="block text-end font-normal text-muted">تومان</small>
-                        </span>
-                        <button
-                          className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-brand hover:bg-blue-100"
-                          aria-label={"یادآوری واحد " + fa(d.unit)}
-                          onClick={() => {
-                            setCopied(false);
-                            setManual(false);
-                            setDialog(i);
-                          }}
-                        >
-                          <MessageSquareText size={18} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="px-4 pb-3 text-xs leading-6 text-muted">
-                    با دکمهٔ پیام، متن یادآوری را آماده کنید.
-                  </p>
-                </section>
-              )}
-            </div>
-          </>
         )}
       </div>
       {units && (
@@ -503,17 +270,6 @@ export function ManagerOverview({
         </section>
       )}
       {access.importUnits && dialog === "setup" && <SetupDialog onClose={() => setDialog(null)} />}
-      {access.charge && dialog === "charge" && (
-        <Modal
-          title="تقسیم هزینه بین واحدها"
-          description="آزمایشی · بدون صدور بدهی واقعی"
-          onClose={() => setDialog(null)}
-        >
-          <div className="px-5 pb-5">
-            <ChargePreview advanced={access.advanced} expanded />
-          </div>
-        </Modal>
-      )}
       {access.unitDetails && dialog === "occupancy" && (
         <Modal title="وضعیت سکونت آزمایشی" onClose={() => setDialog(null)}>
           <div className="grid gap-3 p-5">
@@ -526,31 +282,6 @@ export function ManagerOverview({
             >
               <Building2 size={18} />
               فهرست واحدها
-            </button>
-          </div>
-        </Modal>
-      )}
-      {access.reports && debtor && (
-        <Modal
-          title="پیش‌نویس یادآوری"
-          description="آزمایشی · پیامکی ارسال نمی‌شود"
-          onClose={() => setDialog(null)}
-        >
-          <div className="p-5">
-            <p className="select-text rounded-xl bg-slate-50 p-4 text-sm leading-8">{reminder}</p>
-            <button
-              className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-white"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(reminder);
-                  setCopied(true);
-                } catch {
-                  setManual(true);
-                }
-              }}
-            >
-              {copied ? <Check size={18} /> : <Copy size={18} />}
-              {copied ? "متن کپی شد" : manual ? "متن بالا را انتخاب و کپی کنید" : "کپی متن یادآوری"}
             </button>
           </div>
         </Modal>

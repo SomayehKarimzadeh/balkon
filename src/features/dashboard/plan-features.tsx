@@ -1,91 +1,124 @@
+"use client";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { CheckCircle2, LockKeyhole, Layers3 } from "lucide-react";
+import { useId, useState, useTransition } from "react";
+import { CheckCircle2, ChevronDown, LockKeyhole, Layers3, RefreshCw } from "lucide-react";
 import { catalog, type PanelAccess } from "./panel-access";
 import type { SelectedContext } from "@/types/building-context";
-
+import { displayDate } from "@/lib/display-date";
+import styles from "./more-panel.module.css";
 export function PlanFeatures({ data, access }: { data: SelectedContext; access: PanelAccess }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
   const expiry = data.subscription?.expiresAt;
   const features = catalog.filter(([id]) => data.features?.[id]);
-  const list = (items: typeof features) => (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {items.map(([id, label]) => {
-        const enabled = access.allowed(id);
-        const required = access.required(id);
-        return (
-          <div
-            key={id}
-            className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"
-          >
-            <span>{label}</span>
-            <span
-              className={
-                "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold " +
-                (enabled
-                  ? "bg-emerald-50 text-emerald-800"
-                  : required === "برنزی"
-                    ? "bg-orange-50 text-orange-900"
-                    : "bg-slate-100 text-slate-600")
-              }
-            >
-              {enabled ? <CheckCircle2 size={14} /> : <LockKeyhole size={13} />}
-              {enabled
-                ? "فعال"
-                : required && required !== "پایه" && required !== access.planName
-                  ? "طرح " + required
-                  : "غیرفعال"}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
+  const activeCount = features.filter(([id]) => access.allowed(id)).length;
+  const featureRow = ([id, label]: (typeof features)[number]) => {
+    const enabled = access.allowed(id);
+    const required = access.required(id);
+    return (
+      <li key={id} className={styles.feature}>
+        <span className={styles.featureName}>{label}</span>
+        <span className={styles.status} data-active={enabled}>
+          {enabled ? (
+            <CheckCircle2 size={16} aria-hidden="true" />
+          ) : (
+            <LockKeyhole size={15} aria-hidden="true" />
+          )}
+          {enabled
+            ? "فعال"
+            : required && required !== "پایه" && required !== access.planName
+              ? "نیازمند طرح " + required
+              : "غیرفعال"}
+        </span>
+      </li>
+    );
+  };
   return (
-    <section className="grid gap-3">
-      <div className="rounded-2xl bg-linear-to-l from-[#09233f] to-[#1a476a] p-4 text-white sm:p-5">
-        <div className="flex items-center gap-2">
-          <Layers3 size={22} className="text-amber-300" />
-          <h2 className="text-lg! font-bold">طرح {access.planName}</h2>
+    <div className={styles.plans}>
+      <section className={`${styles.card} ${styles.subscription}`} aria-label="وضعیت اشتراک">
+        <div className={styles.heading}>
+          <span className={styles.headingIcon}>
+            <Layers3 size={25} aria-hidden="true" />
+          </span>
+          <div>
+            <span className={styles.eyebrow}>اشتراک ساختمان</span>
+            <h2 className="font-bold">طرح {access.planName}</h2>
+          </div>
         </div>
-        <p className="mt-2 text-[13px] leading-6 text-blue-50">
-          {access.planName === "پایه"
-            ? "با اشتراک برنزی، امکانات بیشتری برای ساختمان شما باز می‌شود."
-            : "امکانات فعال به اشتراک ساختمان و نقش شما بستگی دارد."}
+        <p className={styles.description}>
+          امکانات قابل استفاده با توجه به طرح ساختمان و نقش شما مشخص می‌شوند.
         </p>
-        {access.active && expiry && (
-          <p className="mt-1 text-xs">
-            پایان اشتراک · {new Date(expiry).toLocaleDateString("fa-IR")}
-          </p>
-        )}
+        <div className={styles.planMeta}>
+          <span className={styles.status} data-active={access.active}>
+            {access.active ? (
+              <CheckCircle2 size={16} aria-hidden="true" />
+            ) : (
+              <Layers3 size={16} aria-hidden="true" />
+            )}
+            {access.active ? "اشتراک فعال" : "طرح پایه"}
+          </span>
+          {access.active && expiry && (
+            <span>
+              پایان اشتراک: <time dateTime={expiry}>{displayDate(expiry)}</time>
+            </span>
+          )}
+        </div>
         <button
-          className="mt-3 min-h-11 rounded-xl border border-white/30 bg-white/10 px-4 text-xs! font-bold! hover:bg-white/20 disabled:opacity-60"
+          type="button"
+          className={styles.refresh}
           disabled={pending}
+          aria-busy={pending}
           onClick={() => start(() => router.refresh())}
         >
-          {pending ? "در حال بررسی…" : "بررسی دوبارهٔ اشتراک"}
+          <RefreshCw
+            size={17}
+            className={pending ? "animate-spin" : undefined}
+            aria-hidden="true"
+          />
+          {pending ? "در حال به‌روزرسانی…" : "به‌روزرسانی وضعیت اشتراک"}
         </button>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-1">
-        <h2 className="text-base! font-bold">امکانات ساختمان</h2>
-        <span className="flex items-center gap-1 text-xs text-muted">
-          <LockKeyhole size={13} />
-          در دسترس شما نیست
-        </span>
-      </div>
-      {list(features.slice(0, 6))}
-      {features.length > 6 && (
-        <details>
-          <summary className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-sm font-bold text-brand hover:bg-slate-50">
-            سایر امکانات ({(features.length - 6).toLocaleString("fa-IR")})
-          </summary>
-          <div className="mt-2">{list(features.slice(6))}</div>
-        </details>
-      )}
-      {!features.length && (
-        <p className="text-sm text-muted">برای این ساختمان هنوز قابلیتی اعلام نشده است.</p>
-      )}
-    </section>
+      </section>
+      <section className={styles.card} aria-label="امکانات ساختمان">
+        <div className={styles.featuresHeader}>
+          <h2 className="font-bold">امکانات ساختمان</h2>
+          <span>
+            {activeCount.toLocaleString("fa-IR")} امکان فعال از{" "}
+            {features.length.toLocaleString("fa-IR")}
+          </span>
+        </div>
+        <p className={styles.description}>
+          وضعیت دسترسی شما به هر امکان در مقابل آن نوشته شده است.
+        </p>
+        <ul className={styles.features}>{features.slice(0, 6).map(featureRow)}</ul>
+        {features.length > 6 && (
+          <>
+            <ul className={styles.features} id={listId} hidden={!expanded}>
+              {features.slice(6).map(featureRow)}
+            </ul>
+            <button
+              type="button"
+              className={styles.showAll}
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded
+                ? "نمایش امکانات کمتر"
+                : `مشاهده همه امکانات (${features.length.toLocaleString("fa-IR")})`}
+              <ChevronDown
+                size={18}
+                style={{ transform: expanded ? "rotate(180deg)" : undefined }}
+                aria-hidden="true"
+              />
+            </button>
+          </>
+        )}
+        {!features.length && (
+          <p className={styles.description}>هنوز امکانات این ساختمان اعلام نشده است.</p>
+        )}
+      </section>
+    </div>
   );
 }
