@@ -4,6 +4,17 @@ test.beforeEach(async ({ request }) => {
   await request.post("http://127.0.0.1:3101/_test/reset");
 });
 
+test("password login rejects a cookie-only response without a usable API token", async ({
+  context,
+}) => {
+  const response = await context.request.post("/api/auth/login", {
+    data: { mobile: "09123456789", password: "222222" },
+  });
+  expect(response.status()).toBe(502);
+  expect(await context.cookies()).toEqual([]);
+  expect((await context.request.get("/api/contexts")).status()).toBe(401);
+});
+
 for (const otp of [true, false]) {
   test(`restore weekly session after ${otp ? "OTP" : "password"} login`, async ({
     context,

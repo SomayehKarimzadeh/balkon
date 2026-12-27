@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
-import styles from "./workspace.module.css";
-
 export function Modal({
   title,
   description,
@@ -26,7 +24,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={`${styles.dialog} ${compact ? styles.compactDialog : ""}`}
+      className={`fixed [inset:0] m-auto w-[min(650px,_calc(100%_-_32px))] max-h-[calc(100dvh_-_40px)] [border:1px_solid_#e0e6ee] rounded-[17px] p-0 text-ink [box-shadow:0_30px_100px_#10253f30] overflow-y-auto [&.ui-workspace-compactDialog]:w-[min(520px,_calc(100%_-_32px))] [&.ui-workspace-compactDialog]:max-h-[calc(100dvh_-_32px)] [&::backdrop]:[background:#0c203866] [&::backdrop]:[backdrop-filter:blur(3px)] max-[768px]:max-h-[calc(100dvh_-_28px)] ${compact ? "ui-workspace-compactDialog" : ""}`}
       aria-labelledby={id}
       onClose={() => {
         // Strict Mode closes and reopens the dialog while replaying effects.
@@ -34,14 +32,14 @@ export function Modal({
         if (!ref.current?.open) onClose();
       }}
     >
-      <header className={styles.dialogHeader}>
+      <header className="flex items-center gap-3 py-5 px-[23px] [border-bottom:1px_solid_var(--border)] [&_h2]:text-[16px] [&_h2]:font-bold [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] max-[768px]:p-4 max-[768px]:[&_h2]:text-[14px]">
         <div>
           <h2 id={id}>{title}</h2>
           {description && <p>{description}</p>}
         </div>
         <button
           type="button"
-          className={styles.closeButton}
+          className="grid place-items-center w-[34px] h-[34px] border-0 rounded-[8px] [background:#f2f5f9] text-[color:#7d8ea2] cursor-pointer ms-auto shrink-0"
           onClick={onClose}
           aria-label="بستن پنجره"
         >

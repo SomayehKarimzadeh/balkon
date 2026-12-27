@@ -1,23 +1,25 @@
 "use client";
-
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import styles from "./login.module.css";
-
 type PasswordFieldProps = {
   value: string;
   error?: string;
   disabled?: boolean;
   onChange: (value: string) => void;
 };
-
 export function PasswordField({ value, error, disabled, onChange }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   return (
-    <div className={styles.field}>
-      <label htmlFor="login-password">رمز عبور</label>
-      <div className={styles.inputWrap}>
-        <LockKeyhole className={styles.inputIcon} size={19} aria-hidden="true" />
+    <div className="flex flex-col gap-2">
+      <label htmlFor="login-password" className="text-[12px] font-[550]">
+        رمز عبور
+      </label>
+      <div className="relative">
+        <LockKeyhole
+          className="absolute [right:15px] [top:16px] text-muted [pointer-events:none]"
+          size={19}
+          aria-hidden="true"
+        />
         <input
           id="login-password"
           name="password"
@@ -31,11 +33,11 @@ export function PasswordField({ value, error, disabled, onChange }: PasswordFiel
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "password-error" : undefined}
           dir="ltr"
-          className={styles.passwordInput}
+          className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-white text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-[#78879a] placeholder:opacity-100 py-3 pr-11 pl-[47px] text-[15px] placeholder:text-[13px] placeholder:tracking-normal placeholder:[font-family:var(--font-sans)] placeholder:[direction:rtl] placeholder:text-right max-[521px]:text-[16px]"
         />
         <button
           type="button"
-          className={styles.passwordToggle}
+          className="absolute [top:4px] [left:3px] w-[44px] h-[44px] border-0 rounded-[7px] [background:transparent] text-muted grid place-items-center [&:hover]:[background:var(--brand-soft)] [&:hover]:text-[color:var(--brand-strong)]"
           aria-label={visible ? "مخفی‌کردن رمز عبور" : "نمایش رمز عبور"}
           aria-pressed={visible}
           aria-controls="login-password"
@@ -45,7 +47,7 @@ export function PasswordField({ value, error, disabled, onChange }: PasswordFiel
         </button>
       </div>
       {error && (
-        <p id="password-error" className={styles.fieldError}>
+        <p id="password-error" className="text-[color:#ae3434] text-[11px] leading-[1.9]">
           {error}
         </p>
       )}

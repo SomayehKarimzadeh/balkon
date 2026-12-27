@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { ArrowLeft, Check, Copy, MessageSquareText, TrendingUp, Users } from "lucide-react";
 import type { PanelAccess } from "./panel-access";
@@ -14,9 +15,9 @@ const billed = 22;
 const paid = billed - debtors.length - waived;
 const rate = Math.round((paid / billed) * 100);
 const breakdown = [
-  { label: "پرداخت‌شده", count: paid, color: "#0b9577" },
-  { label: "معوق", count: debtors.length, color: "#e35d55" },
-  { label: "بخشوده", count: waived, color: "#e8ad46" },
+  { label: "پرداخت‌شده", count: paid, colorClass: "bg-[#0b9577]" },
+  { label: "معوق", count: debtors.length, colorClass: "bg-[#e35d55]" },
+  { label: "بخشوده", count: waived, colorClass: "bg-[#e8ad46]" },
 ];
 const debtList = [...debtors].sort((a, b) => b.amount - a.amount);
 
@@ -58,9 +59,8 @@ export function FinanceCollection({
                   {breakdown.map((b) =>
                     Array.from({ length: b.count }, (_, i) => (
                       <span
-                        className="h-5 flex-1 rounded-[4px]"
+                        className={`h-5 flex-1 rounded-[4px] ${b.colorClass}`}
                         key={b.label + i}
-                        style={{ backgroundColor: b.color }}
                       />
                     )),
                   )}
@@ -68,7 +68,7 @@ export function FinanceCollection({
                 <div className="flex flex-wrap justify-between gap-1 text-[11px] sm:text-xs">
                   {breakdown.map((b) => (
                     <span key={b.label} className="flex items-center gap-1">
-                      <span className="size-2 rounded-full" style={{ backgroundColor: b.color }} />
+                      <span className={`size-2 rounded-full ${b.colorClass}`} />
                       {b.label} {fa(b.count)}
                     </span>
                   ))}

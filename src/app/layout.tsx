@@ -5,7 +5,6 @@ import { site } from "@/lib/site";
 import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { pwa } from "@/lib/pwa";
 import { QueryProvider } from "@/providers/query-provider";
-
 export const metadata: Metadata = {
   metadataBase: site.url,
   title: { default: site.title, template: `%s | ${site.name}` },
@@ -16,14 +15,19 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   robots: { index: Boolean(site.url), follow: true },
 };
-
 export const viewport: Viewport = { themeColor: pwa.themeColor };
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
       <body>
-        <a className="skip-link" href="#main-content">
+        <a
+          className="skip-link fixed [top:-100px] [right:20px] z-[20] [background:var(--brand-deep)] text-white py-3 px-5 rounded-[8px] [&:focus]:[top:12px]"
+          href="#main-content"
+        >
           رفتن به محتوای اصلی
         </a>
         <PwaRuntime />

@@ -5,7 +5,6 @@ import { CheckCircle2, ChevronDown, LockKeyhole, Layers3, RefreshCw } from "luci
 import { catalog, type PanelAccess } from "./panel-access";
 import type { SelectedContext } from "@/types/building-context";
 import { displayDate } from "@/lib/display-date";
-import styles from "./more-panel.module.css";
 export function PlanFeatures({ data, access }: { data: SelectedContext; access: PanelAccess }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -18,9 +17,15 @@ export function PlanFeatures({ data, access }: { data: SelectedContext; access: 
     const enabled = access.allowed(id);
     const required = access.required(id);
     return (
-      <li key={id} className={styles.feature}>
-        <span className={styles.featureName}>{label}</span>
-        <span className={styles.status} data-active={enabled}>
+      <li
+        key={id}
+        className="flex flex-wrap items-center justify-between gap-3 min-w-0 min-h-[66px] py-[14px] px-0 [border-bottom:1px_solid_#edf1f6] [&:last-child]:[border-bottom:0]"
+      >
+        <span className="text-[16px] leading-[1.8]">{label}</span>
+        <span
+          className="inline-flex items-center gap-[6px] rounded-[8px] py-1 px-[9px] text-[14px] text-[color:#52667b] [background:#eef2f6] whitespace-nowrap [&[data-active=true]]:text-[color:#146b51] [&[data-active=true]]:[background:#eaf7f0]"
+          data-active={enabled}
+        >
           {enabled ? (
             <CheckCircle2 size={16} aria-hidden="true" />
           ) : (
@@ -36,22 +41,28 @@ export function PlanFeatures({ data, access }: { data: SelectedContext; access: 
     );
   };
   return (
-    <div className={styles.plans}>
-      <section className={`${styles.card} ${styles.subscription}`} aria-label="وضعیت اشتراک">
-        <div className={styles.heading}>
-          <span className={styles.headingIcon}>
+    <div className="grid gap-5 min-w-0 [&_button:focus-visible]:[outline:3px_solid_#285e99] [&_button:focus-visible]:[outline-offset:3px]">
+      <section
+        className="min-w-0 [border:1px_solid_#dce5ef] rounded-[20px] bg-white p-6 text-[color:#193c5b] max-[480px]:py-[18px] max-[480px]:px-4 max-[480px]:rounded-[16px] [background:linear-gradient(120deg,_#fff,_#f3f7fc)]"
+        aria-label="وضعیت اشتراک"
+      >
+        <div className="flex items-center gap-3">
+          <span className="grid place-items-center w-[48px] h-[48px] shrink-0 [border:1px_solid_#e6d9bb] rounded-[14px] text-[color:#8d6320] [background:#fff6e5]">
             <Layers3 size={25} aria-hidden="true" />
           </span>
           <div>
-            <span className={styles.eyebrow}>اشتراک ساختمان</span>
+            <span className="text-[color:#52667b] text-[14px]">اشتراک ساختمان</span>
             <h2 className="font-bold">طرح {access.planName}</h2>
           </div>
         </div>
-        <p className={styles.description}>
+        <p className="mt-4 text-[color:#4b5e73] text-[15px] leading-[1.9]">
           امکانات قابل استفاده با توجه به طرح ساختمان و نقش شما مشخص می‌شوند.
         </p>
-        <div className={styles.planMeta}>
-          <span className={styles.status} data-active={access.active}>
+        <div className="flex flex-wrap items-center justify-between gap-3 [border-block:1px_solid_#e1e8f0] [margin:20px_0_16px] py-[14px] px-0 text-[14px]">
+          <span
+            className="inline-flex items-center gap-[6px] rounded-[8px] py-1 px-[9px] text-[14px] text-[color:#52667b] [background:#eef2f6] whitespace-nowrap [&[data-active=true]]:text-[color:#146b51] [&[data-active=true]]:[background:#eaf7f0]"
+            data-active={access.active}
+          >
             {access.active ? (
               <CheckCircle2 size={16} aria-hidden="true" />
             ) : (
@@ -67,7 +78,7 @@ export function PlanFeatures({ data, access }: { data: SelectedContext; access: 
         </div>
         <button
           type="button"
-          className={styles.refresh}
+          className="inline-flex items-center justify-center gap-2 min-h-[48px] py-[10px] px-4 [border:1px_solid_#b8c8db] rounded-[12px] bg-white text-[color:#193c5b] text-[15px] font-semibold cursor-pointer [&:hover]:[background:#edf4ff] [&:disabled]:opacity-[0.6] [&:disabled]:cursor-wait max-[480px]:w-full"
           disabled={pending}
           aria-busy={pending}
           onClick={() => start(() => router.refresh())}
@@ -80,43 +91,48 @@ export function PlanFeatures({ data, access }: { data: SelectedContext; access: 
           {pending ? "در حال به‌روزرسانی…" : "به‌روزرسانی وضعیت اشتراک"}
         </button>
       </section>
-      <section className={styles.card} aria-label="امکانات ساختمان">
-        <div className={styles.featuresHeader}>
+      <section
+        className="min-w-0 [border:1px_solid_#dce5ef] rounded-[20px] bg-white p-6 text-[color:#193c5b] max-[480px]:py-[18px] max-[480px]:px-4 max-[480px]:rounded-[16px]"
+        aria-label="امکانات ساختمان"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 [&_span]:text-[color:#52667b] [&_span]:text-[14px]">
           <h2 className="font-bold">امکانات ساختمان</h2>
           <span>
             {activeCount.toLocaleString("fa-IR")} امکان فعال از{" "}
             {features.length.toLocaleString("fa-IR")}
           </span>
         </div>
-        <p className={styles.description}>
+        <p className="mt-4 text-[color:#4b5e73] text-[15px] leading-[1.9]">
           وضعیت دسترسی شما به هر امکان در مقابل آن نوشته شده است.
         </p>
-        <ul className={styles.features}>{features.slice(0, 6).map(featureRow)}</ul>
+        <ul className="mt-4 p-0 list-none">{features.slice(0, 6).map(featureRow)}</ul>
         {features.length > 6 && (
           <>
-            <ul className={styles.features} id={listId} hidden={!expanded}>
+            <ul className="mt-4 p-0 list-none" id={listId} hidden={!expanded}>
               {features.slice(6).map(featureRow)}
             </ul>
             <button
               type="button"
-              className={styles.showAll}
+              className="flex items-center justify-center gap-2 w-full mt-3 min-h-[48px] [border:1px_solid_#c8d6e5] rounded-[12px] [background:#f7faff] text-[color:#193c5b] text-[15px] font-semibold cursor-pointer"
               aria-expanded={expanded}
               aria-controls={listId}
               onClick={() => setExpanded(!expanded)}
             >
               {expanded
                 ? "نمایش امکانات کمتر"
-                : `مشاهده همه امکانات (${features.length.toLocaleString("fa-IR")})`}
+                : `\u0645\u0634\u0627\u0647\u062F\u0647 \u0647\u0645\u0647 \u0627\u0645\u06A9\u0627\u0646\u0627\u062A (${features.length.toLocaleString("fa-IR")})`}
               <ChevronDown
                 size={18}
-                style={{ transform: expanded ? "rotate(180deg)" : undefined }}
+                className={expanded ? "rotate-180" : undefined}
                 aria-hidden="true"
               />
             </button>
           </>
         )}
         {!features.length && (
-          <p className={styles.description}>هنوز امکانات این ساختمان اعلام نشده است.</p>
+          <p className="mt-4 text-[color:#4b5e73] text-[15px] leading-[1.9]">
+            هنوز امکانات این ساختمان اعلام نشده است.
+          </p>
         )}
       </section>
     </div>

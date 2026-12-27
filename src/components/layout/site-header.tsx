@@ -2,14 +2,16 @@ import { cookies } from "next/headers";
 import { LoginAction } from "@/features/auth/login-action";
 import Link from "next/link";
 import { Brand } from "./brand";
-
 export async function SiteHeader() {
   const hasToken = Boolean((await cookies()).get("balkon_token")?.value);
   return (
-    <header className="site-header">
-      <div className="container header-inner">
+    <header className="site-header bg-white [border-bottom:1px_solid_var(--line)]">
+      <div className="ui-public-container w-[min(1200px,_calc(100%_-_96px))] mx-auto max-[1101px]:w-[calc(100%_-_64px)] max-[801px]:w-[calc(100%_-_40px)] max-[521px]:w-[calc(100%_-_36px)] header-inner min-h-[100px] flex items-center justify-between gap-6 max-[801px]:min-h-[84px] max-[801px]:gap-[15px]">
         <Brand />
-        <nav className="main-nav" aria-label="منوی اصلی">
+        <nav
+          className="main-nav flex gap-[30px] items-center text-[13px] font-medium [&_a]:[transition:color_0.2s] [&_a:hover]:text-[color:var(--brand-strong)] max-[1101px]:gap-5 max-[1101px]:text-[12px] max-[801px]:hidden"
+          aria-label="منوی اصلی"
+        >
           <Link href="/#about">دربارهٔ بالکن</Link>
           <Link href="/#preview">نگاهی به سامانه</Link>
           <Link href="/#faq">پرسش‌های متداول</Link>

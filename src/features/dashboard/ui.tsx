@@ -1,21 +1,32 @@
 import Link from "next/link";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
-import styles from "./workspace.module.css";
-
 export type Tone = "blue" | "green" | "red" | "gold" | "purple" | "muted";
-
+const toneClasses: Record<Tone, string> = {
+  blue: "[background:#eaf1fa] text-[color:#2f608e]",
+  green: "[background:#e7f5ee] text-[color:#218263]",
+  red: "[background:#fcebed] text-[color:#cc5d63]",
+  gold: "[background:#fbf1db] text-[color:#a3782e]",
+  purple: "[background:#f1ecf9] text-[color:#8870b2]",
+  muted: "[background:#edf1f5] text-[color:#7a8796]",
+};
 export function IconTile({ icon: Icon, tone = "blue" }: { icon: LucideIcon; tone?: Tone }) {
   return (
-    <span className={`${styles.iconTile} ${styles[tone]}`}>
+    <span
+      className={`ui-workspace-iconTile [display:inline-grid] place-items-center w-[43px] h-[43px] rounded-[11px] shrink-0 ${toneClasses[tone]}`}
+    >
       <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
     </span>
   );
 }
-
 export function Pill({ children, tone = "blue" }: { children: React.ReactNode; tone?: Tone }) {
-  return <span className={`${styles.pill} ${styles[tone]}`}>{children}</span>;
+  return (
+    <span
+      className={`ui-workspace-pill inline-flex items-center py-[3px] px-[7px] rounded-[6px] text-[9px] whitespace-nowrap font-medium ${toneClasses[tone]}`}
+    >
+      {children}
+    </span>
+  );
 }
-
 export function SectionHeading({
   title,
   subtitle,
@@ -26,7 +37,7 @@ export function SectionHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className={styles.sectionHeading}>
+    <div className="flex justify-between items-center gap-3 [margin:24px_0_12px] [&_h2]:text-[14px] [&_h2]:font-bold [&_p]:text-[11px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px]">
       <div>
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
@@ -35,7 +46,6 @@ export function SectionHeading({
     </div>
   );
 }
-
 export function PageHeading({
   title,
   subtitle,
@@ -46,7 +56,7 @@ export function PageHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className={styles.pageHeading}>
+    <div className="flex justify-between items-center gap-4 mb-[22px] [&_h1]:text-[clamp(20px,_2vw,_26px)] [&_h1]:[font-weight:750] [&_h1]:tracking-[-0.5px] [&_h1]:leading-[1.8] [&_p]:text-[color:var(--secondary)] [&_p]:text-[11px] [&_p]:mt-[3px] max-[768px]:mb-5 max-[768px]:items-start max-[768px]:[&_h1]:text-[21px] max-[768px]:[&_p]:text-[11px] max-[768px]:[&_p]:max-w-[270px] max-[768px]:[&_.ui-workspace-primaryButton]:min-w-[40px] max-[768px]:[&_.ui-workspace-primaryButton]:p-[10px] max-[768px]:[&_.ui-workspace-primaryButton_>_span]:hidden">
       <div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
@@ -55,7 +65,6 @@ export function PageHeading({
     </div>
   );
 }
-
 export function Panel({
   title,
   icon: Icon,
@@ -70,19 +79,22 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`${styles.panel} ${className}`}>
-      <div className={styles.panelHeading}>
+    <section
+      className={`bg-white [border:1px_solid_var(--border)] rounded-[14px] overflow-hidden min-w-0 ${className}`}
+    >
+      <div className="flex items-center justify-between gap-[10px] py-[17px] px-[18px] [border-bottom:1px_solid_#edf0f5] [&_h2]:flex [&_h2]:gap-[7px] [&_h2]:items-center [&_h2]:text-[12px] [&_h2]:font-bold [&_h2_svg]:text-[color:#637c98] max-[768px]:p-4 max-[768px]:[&_h2]:text-[12px]">
         <h2>
           {Icon && <Icon size={18} aria-hidden="true" />}
           {title}
         </h2>
         {action}
       </div>
-      <div className={styles.panelBody}>{children}</div>
+      <div className="ui-workspace-panelBody [padding:0_18px_17px] max-[768px]:px-4">
+        {children}
+      </div>
     </section>
   );
 }
-
 export function MoreLink({
   href,
   children = "مشاهده همه",
@@ -91,7 +103,10 @@ export function MoreLink({
   children?: React.ReactNode;
 }) {
   return (
-    <Link className={styles.moreLink} href={href}>
+    <Link
+      className="inline-flex items-center gap-[3px] whitespace-nowrap text-[color:#53779e]! text-[9px]"
+      href={href}
+    >
       {children}
       <ChevronLeft size={14} aria-hidden="true" />
     </Link>

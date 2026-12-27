@@ -12,10 +12,9 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
-import cards from "./building-overview.module.css";
-import home from "./home-overview.module.css";
 import { displayDate } from "@/lib/display-date";
-
+import { amountText, countText, integerAmount } from "@/lib/dashboard-metrics";
+import { ChequeFollowUp, TopChargeDebtors } from "./live-reports";
 const countLabels = new Set([
   "تعداد واحدها",
   "واحدهای بدهکار",
@@ -27,7 +26,6 @@ const countLabels = new Set([
 ]);
 const groupIcons = [Landmark, Building2, ReceiptText, ArrowDownLeft];
 const groupTones = ["blue", "amber", "violet", "green"];
-
 function amount(value: unknown) {
   return typeof value === "string" && /^-?\d+$/.test(value)
     ? BigInt(value).toLocaleString("fa-IR")
@@ -38,7 +36,10 @@ function count(value: unknown) {
     ? value.toLocaleString("fa-IR")
     : "—";
 }
-async function report(query: string, signal: AbortSignal) {
+function visibleRows(items: [string, string | null][]): [string, string][] {
+  return items.filter((item): item is [string, string] => item[1] !== null);
+}
+export async function loadFinanceSummary(query: string, signal: AbortSignal) {
   const response = await fetch("/api/finance/dashboard/summary?" + query, {
     signal,
     cache: "no-store",
@@ -46,15 +47,68 @@ async function report(query: string, signal: AbortSignal) {
   const d = await response.json();
   if (!response.ok)
     throw new Error(
-      response.status === 422 || response.status === 403 || response.status === 401
-        ? d.message
-        : "گزارش مالی دریافت نشد.",
+      [422, 403, 401].includes(response.status) ? d.message : "گزارش مالی دریافت نشد.",
     );
   if (!d?.period?.toDate || !d.asOfDate) throw new Error("گزارش مالی کامل نیست.");
   const s = d.summary,
     b = d.balances,
     c = s?.charges;
+  const incoming = integerAmount(d.cashFlow?.inflowAmount),
+    outgoing = integerAmount(d.cashFlow?.outflowAmount);
+  const net = incoming !== null && outgoing !== null ? incoming - outgoing : null;
+  const after = amountText(b?.balanceAfterChequeCommitmentsAmount),
+    total = amountText(b?.totalBalanceAmount);
+  const reserved = integerAmount(b?.reservedChequeAmount);
+  const issuedAmount = integerAmount(c?.issuedAmount);
+  const collectedAmount = integerAmount(c?.collectedAmount);
+  const largestFlow =
+    incoming !== null && outgoing !== null ? (incoming > outgoing ? incoming : outgoing) : null;
   return {
+    chart: {
+      isCashFlowEmpty: incoming === BigInt(0) && outgoing === BigInt(0),
+      hasIssuedCharges: issuedAmount === null ? null : issuedAmount > BigInt(0),
+      collectionRate:
+        issuedAmount !== null &&
+        issuedAmount > BigInt(0) &&
+        collectedAmount !== null &&
+        collectedAmount >= BigInt(0)
+          ? Number((collectedAmount * BigInt(10000)) / issuedAmount) / 100
+          : null,
+      incomingPercent:
+        largestFlow !== null &&
+        largestFlow > BigInt(0) &&
+        incoming !== null &&
+        incoming >= BigInt(0)
+          ? Number((incoming * BigInt(100)) / largestFlow)
+          : 0,
+      outgoingPercent:
+        largestFlow !== null &&
+        largestFlow > BigInt(0) &&
+        outgoing !== null &&
+        outgoing >= BigInt(0)
+          ? Number((outgoing * BigInt(100)) / largestFlow)
+          : 0,
+    },
+    dashboard: {
+      debt: {
+        overdue: amountText(s?.totalOverdueAmount),
+        total: amountText(s?.totalDebtAmount),
+        overdueUnits: countText(s?.overdueUnitsCount),
+        debtorUnits: countText(s?.debtorUnitsCount),
+      },
+      charges: {
+        collected: amountText(c?.collectedAmount),
+        issued: amountText(c?.issuedAmount),
+        fullyPaid: countText(c?.fullyPaidCount),
+        count: countText(c?.issuedCount),
+      },
+      flow: {
+        incoming: amountText(d.cashFlow?.inflowAmount),
+        outgoing: amountText(d.cashFlow?.outflowAmount),
+        net: net !== null ? (net > BigInt(0) ? "+" : "") + net.toLocaleString("fa-IR") : null,
+        sign: net === null ? null : net < BigInt(0) ? -1 : net > BigInt(0) ? 1 : 0,
+      },
+    },
     accountsQuery:
       b == null
         ? null
@@ -64,8 +118,13 @@ async function report(query: string, signal: AbortSignal) {
             ...(d.period.fromDate ? { fromDate: d.period.fromDate } : {}),
           }).toString(),
     asOf: String(d.asOfDate),
-    cashBalance: b ? amount(b.cashBalanceAmount) : "امکان‌پذیر نیست",
-    bankBalance: b ? amount(b.bankBalanceAmount) : "امکان‌پذیر نیست",
+    toDate: String(d.period.toDate),
+    cashBalance: amountText(b?.cashBalanceAmount),
+    bankBalance: amountText(b?.bankBalanceAmount),
+    totalBalance: total,
+    balanceAfterCommitments: after,
+    reservedCheques:
+      reserved !== null && reserved > BigInt(0) ? reserved.toLocaleString("fa-IR") : null,
     checkedAt:
       typeof d.checkedAt === "string" && Number.isFinite(Date.parse(d.checkedAt))
         ? d.checkedAt
@@ -74,72 +133,82 @@ async function report(query: string, signal: AbortSignal) {
       d.period.fromDate == null
         ? "از ابتدا تا " + displayDate(d.period.toDate)
         : displayDate(d.period.fromDate) + " تا " + displayDate(d.period.toDate),
-    totals: [
-      ["موجودی کل", b ? amount(b.totalBalanceAmount) : "امکان‌پذیر نیست"],
-      ["بدهی واحدها", s ? amount(s.totalDebtAmount) : "امکان‌پذیر نیست"],
-      ["مبلغ معوق", s ? amount(s.totalOverdueAmount) : "امکان‌پذیر نیست"],
-      ["شارژ وصول‌شده", s ? amount(c?.collectedAmount) : "امکان‌پذیر نیست"],
-    ],
+    totals: visibleRows([
+      [after !== null ? "مانده پس از تعهد چک‌ها" : "موجودی کل", after ?? total],
+      ["بدهی واحدها", amountText(s?.totalDebtAmount)],
+      ["مبلغ معوق", amountText(s?.totalOverdueAmount)],
+      ["شارژ وصول‌شده", amountText(c?.collectedAmount)],
+    ]),
     groups: [
       {
         title: "ماندهٔ صندوق و بانک",
-        note: "تعهد چک از موجودی واقعی کم نشده است. ماندهٔ پس از چک‌ها سقف پرداخت امروز نیست.",
-        rows: b && [
-          ["صندوق", amount(b?.cashBalanceAmount)],
-          ["بانک", amount(b?.bankBalanceAmount)],
-          ["تعهد چک‌ها", amount(b?.reservedChequeAmount)],
-          ["مانده پس از چک‌ها", amount(b?.balanceAfterChequeCommitmentsAmount)],
-        ],
+        note: "مانده پس از تعهد چک‌ها مستقیماً از سرور گرفته شده؛ مبلغ چک‌ها دوباره از آن کم نمی‌شود. این عدد سقف قطعی پرداخت امروز نیست.",
+        rows: visibleRows([
+          ["موجودی کل بانک و صندوق", total],
+          ["صندوق", amountText(b?.cashBalanceAmount)],
+          ["بانک", amountText(b?.bankBalanceAmount)],
+          [
+            "مبلغ رزروشده برای چک‌ها",
+            reserved !== null && reserved > BigInt(0) ? reserved.toLocaleString("fa-IR") : null,
+          ],
+          ["مانده پس از تعهد چک‌ها", after],
+        ]),
       },
       {
         title: "وضعیت واحدها در پایان بازه",
-        rows: s && [
-          ["تعداد واحدها", count(s.unitsCount)],
-          ["واحدهای بدهکار", count(s.debtorUnitsCount)],
-          ["بدهی مالکان", amount(s.ownerDebtAmount)],
-          ["بدهی مستأجران", amount(s.tenantDebtAmount)],
-          ["واحدهای دارای معوقه", count(s.overdueUnitsCount)],
-          ["مبلغ معوق", amount(s.totalOverdueAmount)],
-          ["واحدهای بستانکار", count(s.unitsWithCreditCount)],
-          ["بستانکاری", amount(s.totalCreditAmount)],
-          ["تعداد مغایرت‌ها", count(s.inconsistentDueCount)],
-        ],
+        note: "مبلغ معوق جزئی از کل بدهی واحدهاست؛ این دو مبلغ با هم جمع نمی‌شوند.",
+        rows: visibleRows([
+          ["تعداد واحدها", countText(s?.unitsCount)],
+          ["واحدهای بدهکار", countText(s?.debtorUnitsCount)],
+          ["بدهی مالکان", amountText(s?.ownerDebtAmount)],
+          ["بدهی مستأجران", amountText(s?.tenantDebtAmount)],
+          ["واحدهای دارای معوقه", countText(s?.overdueUnitsCount)],
+          ["مبلغ معوق", amountText(s?.totalOverdueAmount)],
+          ["واحدهای بستانکار", countText(s?.unitsWithCreditCount)],
+          ["بستانکاری", amountText(s?.totalCreditAmount)],
+          ["تعداد مغایرت‌ها", countText(s?.inconsistentDueCount)],
+        ]),
       },
       {
         title: "گردش واحدها و شارژ دوره",
-        rows: s && [
-          ["ورودی دوره", amount(s.period?.inflowAmount)],
-          ["خروجی دوره", amount(s.period?.outflowAmount)],
-          ["تعداد شارژ صادرشده", count(c?.issuedCount)],
-          ["مبلغ صادرشده", amount(c?.issuedAmount)],
-          ["تعداد تسویه کامل", count(c?.fullyPaidCount)],
-          ["مبلغ وصول‌شده", amount(c?.collectedAmount)],
-        ],
+        note: "وصولی مربوط به شارژهای صادرشده در بازه گزارش است.",
+        rows: visibleRows([
+          ["ورودی دوره", amountText(s?.period?.inflowAmount)],
+          ["خروجی دوره", amountText(s?.period?.outflowAmount)],
+          ["تعداد شارژ صادرشده", countText(c?.issuedCount)],
+          ["مبلغ صادرشده", amountText(c?.issuedAmount)],
+          ["تعداد تسویه کامل", countText(c?.fullyPaidCount)],
+          ["مبلغ وصول‌شده", amountText(c?.collectedAmount)],
+        ]),
       },
       {
         title: "گردش بانک و صندوق در دوره",
-        note: "فقط اسناد قطعی، بدون افتتاحیه و انتقال بین حساب‌ها",
-        rows: d.cashFlow && [
-          ["ورودی", amount(d.cashFlow?.inflowAmount)],
-          ["خروجی", amount(d.cashFlow?.outflowAmount)],
-        ],
+        note: "خالص گردش پول سود ساختمان نیست. فقط اسناد قطعی، بدون افتتاحیه و انتقال بین حساب‌ها محاسبه می‌شوند.",
+        rows: visibleRows([
+          [
+            "خالص گردش پول",
+            net !== null ? (net > BigInt(0) ? "+" : "") + net.toLocaleString("fa-IR") : null,
+          ],
+          ["ورودی", amountText(d.cashFlow?.inflowAmount)],
+          ["خروجی", amountText(d.cashFlow?.outflowAmount)],
+        ]),
       },
-    ],
+    ].filter((group) => group.rows.length > 0),
   };
 }
 export function FinanceBalanceNumbers({ contextCode }: { contextCode: string }) {
   const query = new URLSearchParams({ contextCode }).toString() + "&";
   const { data, error, isPending } = useQuery({
     queryKey: ["finance-summary", query],
-    queryFn: ({ signal }) => report(query, signal),
+    queryFn: ({ signal }) => loadFinanceSummary(query, signal),
     retry: false,
     gcTime: 0,
   });
   return (
-    <span className={home.balance}>
-      <span className={home.balanceLabel}>
+    <span className="relative grid gap-3 w-full max-w-[70%] max-[480px]:max-w-[76%]">
+      <span className="flex items-center gap-2 text-[color:#e4effa] text-[17px]">
         <Wallet size={18} className="text-amber-300" aria-hidden="true" />
-        موجودی کل
+        {data?.balanceAfterCommitments != null ? "مانده پس از تعهد چک‌ها" : "موجودی کل"}
         <ArrowDownLeft size={17} aria-hidden="true" />
       </span>
       {isPending ? (
@@ -149,36 +218,49 @@ export function FinanceBalanceNumbers({ contextCode }: { contextCode: string }) 
       ) : (
         data && (
           <>
-            <strong className={home.balanceAmount}>
-              <bdi>{data.totals[0][1]}</bdi> <small>ریال</small>
+            <strong className="text-[clamp(30px,_3vw,_40px)] font-extrabold leading-[1.5] tabular-nums [overflow-wrap:anywhere] [&_small]:inline-block [&_small]:text-[16px] [&_small]:font-medium [&_small]:ms-2 max-[480px]:text-[30px]">
+              <bdi>{data.balanceAfterCommitments ?? data.totalBalance}</bdi>
+              {(data.balanceAfterCommitments ?? data.totalBalance) != null && <small>ریال</small>}
             </strong>
-            <span className={home.balanceDetails}>
-              <span>
-                بانک: <bdi>{data.bankBalance}</bdi>
-              </span>
-              <span>
-                صندوق: <bdi>{data.cashBalance}</bdi> ریال
-              </span>
+            <span className="flex flex-wrap gap-x-[18px] gap-y-[6px] text-[color:#e4effa] text-[15px] leading-[1.9]">
+              {data.bankBalance !== null && (
+                <span>
+                  بانک: <bdi>{data.bankBalance}</bdi>
+                </span>
+              )}
+              {data.cashBalance !== null && (
+                <span>
+                  صندوق: <bdi>{data.cashBalance}</bdi> ریال
+                </span>
+              )}
             </span>
-            <span className={home.balanceDetails}>
-              بدهی واحدها: <bdi>{data.totals[1][1]}</bdi> ریال
-            </span>
+            {data.balanceAfterCommitments !== null && data.totalBalance !== null && (
+              <span className="flex flex-wrap gap-x-[18px] gap-y-[6px] text-[color:#e4effa] text-[15px] leading-[1.9]">
+                موجودی قبل از تعهدات: <bdi>{data.totalBalance}</bdi> ریال
+              </span>
+            )}
+            {data.reservedCheques !== null && (
+              <span className="flex flex-wrap gap-x-[18px] gap-y-[6px] text-[color:#e4effa] text-[15px] leading-[1.9]">
+                رزروشده برای چک‌ها: <bdi>{data.reservedCheques}</bdi> ریال
+              </span>
+            )}
           </>
         )
       )}
-      <span className={home.financeLink}>
+      <span className="flex items-center gap-2 mt-[6px] text-[15px] font-semibold">
         مشاهده امور مالی <ArrowDownLeft size={17} aria-hidden="true" />
       </span>
     </span>
   );
 }
-
 export function FinanceSummary({
   contextCode,
   compact = false,
+  canViewCheques = true,
 }: {
   contextCode: string;
   compact?: boolean;
+  canViewCheques?: boolean;
 }) {
   const [range, setRange] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -186,14 +268,14 @@ export function FinanceSummary({
   const query = new URLSearchParams({ contextCode }).toString() + "&" + range;
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ["finance-summary", query],
-    queryFn: ({ signal }) => report(query, signal),
+    queryFn: ({ signal }) => loadFinanceSummary(query, signal),
     retry: false,
     gcTime: 0,
   });
   return (
     <section
       aria-label="خلاصه مالی"
-      className={`${compact ? cards.compactFinance : ""} min-w-0 space-y-3 text-sm text-brand`}
+      className={`${compact ? "[&_.ui-building-overview-financeGrid]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[480px]:[&_.ui-building-overview-financeGrid]:grid-cols-[minmax(0,_1fr)]" : ""} min-w-0 space-y-3 text-sm text-brand`}
     >
       <div className="flex flex-wrap items-center justify-between gap-1">
         <h2 className="font-bold">خلاصه مالی · ریال</h2>
@@ -227,15 +309,15 @@ export function FinanceSummary({
         </p>
       )}
       {data && !error && (
-        <dl className={cards.financeGrid}>
+        <dl className="ui-building-overview-financeGrid grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 [&_.ui-building-overview-card]:[grid-column:auto] min-[1024px]:grid-cols-[repeat(4,_minmax(0,_1fr))] max-[480px]:gap-[10px] max-[480px]:grid-cols-[minmax(0,_1fr)]">
           {data.totals.map(([key, value], index) => (
             <div
               key={key}
-              className={`${cards.card} ${cards.financeTotal}`}
+              className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_#e1e8f1] rounded-[18px] [background:linear-gradient(145deg,_#fff_65%,_#f8fafd)] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px] ui-building-overview-financeTotal"
               data-tone={index === 0 || index === 3 ? "green" : "amber"}
             >
-              <dt className={cards.label}>
-                <span className={cards.icon}>
+              <dt className="ui-building-overview-label flex items-center gap-[10px] text-[color:#42586f] text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
+                <span className="grid place-items-center w-[36px] h-[36px] shrink-0 [border:1px_solid_color-mix(in_srgb,_var(--stat-color)_9%,_transparent)] rounded-[12px] text-[color:var(--stat-color)] [background:var(--stat-soft)]">
                   {index === 1 || index === 2 ? (
                     <BadgeDollarSign size={19} aria-hidden="true" />
                   ) : (
@@ -244,27 +326,34 @@ export function FinanceSummary({
                 </span>
                 {key}
               </dt>
-              <dd className={cards.money}>
+              <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-[color:#193c5b] text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
                 <bdi>{value}</bdi>
-                <span className={cards.unit}>ریال</span>
+                <span className="text-[14px] font-normal text-[color:#4b5e73]">ریال</span>
               </dd>
             </div>
           ))}
         </dl>
       )}
+      {data && !error && data.reservedCheques !== null && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <span>مبلغ رزروشده برای چک‌ها</span>
+          <strong className="text-xl">
+            <bdi>{data.reservedCheques}</bdi> ریال
+          </strong>
+          <p className="w-full text-sm leading-7">
+            این تعهد در مانده پس از چک‌ها محاسبه شده است؛ دوباره از آن کم نکنید.
+          </p>
+        </div>
+      )}
       <button
         type="button"
-        className={cards.detailsButton}
+        className="flex items-center justify-center gap-3 min-h-[52px] w-full py-3 px-5 [border:1px_solid_#aebed0] rounded-[12px] bg-white text-[color:#123b63] text-[16px] font-bold cursor-pointer [&:hover]:[background:#edf4ff]"
         aria-expanded={expanded}
         aria-controls={detailsId}
         onClick={() => setExpanded(!expanded)}
       >
         {expanded ? "بستن جزئیات مالی" : "مشاهده جزئیات مالی"}
-        <ChevronDown
-          size={20}
-          aria-hidden="true"
-          style={{ transform: expanded ? "rotate(180deg)" : undefined }}
-        />
+        <ChevronDown size={20} aria-hidden="true" className={expanded ? "rotate-180" : undefined} />
       </button>
       <div id={detailsId} hidden={!expanded} className="space-y-5">
         {data && !error && (
@@ -278,20 +367,28 @@ export function FinanceSummary({
                 <section key={group.title} aria-label={group.title}>
                   <h3 className="mb-3 text-xs font-semibold text-muted">{group.title}</h3>
                   {group.rows ? (
-                    <dl className={cards.financeGrid}>
+                    <dl className="ui-building-overview-financeGrid grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 [&_.ui-building-overview-card]:[grid-column:auto] min-[1024px]:grid-cols-[repeat(4,_minmax(0,_1fr))] max-[480px]:gap-[10px] max-[480px]:grid-cols-[minmax(0,_1fr)]">
                       {group.rows.map(([label, value]: string[]) => {
                         const RowIcon = label.includes("خروجی") ? ArrowUpRight : Icon;
                         return (
-                          <div key={label} className={cards.card} data-tone={groupTones[index]}>
-                            <dt className={cards.label}>
-                              <span className={cards.icon}>
+                          <div
+                            key={label}
+                            className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_#e1e8f1] rounded-[18px] [background:linear-gradient(145deg,_#fff_65%,_#f8fafd)] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px]"
+                            data-tone={groupTones[index]}
+                          >
+                            <dt className="ui-building-overview-label flex items-center gap-[10px] text-[color:#42586f] text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
+                              <span className="grid place-items-center w-[36px] h-[36px] shrink-0 [border:1px_solid_color-mix(in_srgb,_var(--stat-color)_9%,_transparent)] rounded-[12px] text-[color:var(--stat-color)] [background:var(--stat-soft)]">
                                 <RowIcon size={19} strokeWidth={1.7} aria-hidden="true" />
                               </span>
                               {label}
                             </dt>
-                            <dd className={cards.money}>
+                            <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-[color:#193c5b] text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
                               <bdi>{value}</bdi>
-                              {!countLabels.has(label) && <span className={cards.unit}>ریال</span>}
+                              {!countLabels.has(label) && (
+                                <span className="text-[14px] font-normal text-[color:#4b5e73]">
+                                  ریال
+                                </span>
+                              )}
                             </dd>
                           </div>
                         );
@@ -303,7 +400,7 @@ export function FinanceSummary({
                     </p>
                   )}
                   {group.note && (
-                    <p className={`${cards.note} mt-2`}>
+                    <p className="flex items-start gap-[7px] text-[color:#4b5e73] text-[14px] leading-[1.9] px-[3px] [&_svg]:shrink-0 [&_svg]:mt-[3px] mt-2">
                       <CircleHelp size={14} aria-hidden="true" />
                       <span>{group.note}</span>
                     </p>
@@ -361,10 +458,11 @@ export function FinanceSummary({
           )}
         </section>
       </div>
+      {data && !error && <TopChargeDebtors contextCode={contextCode} toDate={data.toDate} />}
+      {canViewCheques && <ChequeFollowUp contextCode={contextCode} />}
     </section>
   );
 }
-
 type AccountRow = Record<string, unknown>;
 function AccountBalances({ query }: { query: string }) {
   const [open, setOpen] = useState(false);
@@ -392,7 +490,10 @@ function AccountBalances({ query }: { query: string }) {
         accounts: AccountRow[];
         fromDate: string | null;
         toDate: string;
-        pagination: { page: number; lastPage: number };
+        pagination: {
+          page: number;
+          lastPage: number;
+        };
       };
     },
   });

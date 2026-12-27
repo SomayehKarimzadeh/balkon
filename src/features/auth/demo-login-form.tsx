@@ -1,5 +1,4 @@
 "use client";
-
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Info, Smartphone } from "lucide-react";
@@ -7,8 +6,6 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { RoleSelectionDialog } from "./role-selection-dialog";
 import { demoRolePaths } from "./roles";
 import { validateMobile } from "./validation";
-import styles from "./login.module.css";
-
 export function DemoLoginForm() {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -28,17 +25,28 @@ export function DemoLoginForm() {
   }
   return (
     <>
-      <div className={styles.previewNotice}>
+      <div className="flex items-start gap-[9px] [background:#fff9ec] [border:1px_solid_#eadbb8] py-[11px] px-[13px] rounded-[8px] text-[color:#75591f] mt-5 text-[10px] leading-[1.9] [&_>_svg]:shrink-0 [&_>_svg]:mt-[2px] [&_strong]:block [&_strong]:text-[11px] [&_strong]:font-semibold">
         <Info size={18} aria-hidden="true" />
         <p>
           <strong>نسخهٔ آزمایشی</strong>بدون دریافت پیامک وارد پیش‌نمایش می‌شوید.
         </p>
       </div>
-      <form className={styles.form} onSubmit={submit} noValidate aria-label="ورود نمایشی">
-        <div className={styles.field}>
-          <label htmlFor="demo-mobile">شماره موبایل</label>
-          <div className={styles.inputWrap}>
-            <Smartphone size={19} className={styles.inputIcon} aria-hidden="true" />
+      <form
+        className="flex flex-col gap-[19px] mt-6"
+        onSubmit={submit}
+        noValidate
+        aria-label="ورود نمایشی"
+      >
+        <div className="flex flex-col gap-2">
+          <label htmlFor="demo-mobile" className="text-[12px] font-[550]">
+            شماره موبایل
+          </label>
+          <div className="relative">
+            <Smartphone
+              size={19}
+              className="absolute [right:15px] [top:16px] text-muted [pointer-events:none]"
+              aria-hidden="true"
+            />
             <input
               ref={ref}
               id="demo-mobile"
@@ -57,22 +65,33 @@ export function DemoLoginForm() {
                 setMobile(event.target.value);
                 setError(undefined);
               }}
+              className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-white text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-[#78879a] placeholder:opacity-100 py-3 pr-11 pl-4 text-[15px] placeholder:text-[13px] placeholder:tracking-[1px] max-[521px]:text-[16px]"
             />
           </div>
-          <p id="demo-mobile-help" className={styles.fieldHint}>
+          <p id="demo-mobile-help" className="text-muted text-[10px] leading-[1.9]">
             شماره فقط در همین مرورگر بررسی می‌شود.
           </p>
           {error && (
-            <p id="demo-mobile-error" className={styles.fieldError} role="alert">
+            <p
+              id="demo-mobile-error"
+              className="text-[color:#ae3434] text-[11px] leading-[1.9]"
+              role="alert"
+            >
               {error}
             </p>
           )}
         </div>
-        <button className={styles.submitButton} type="submit" disabled={!hydrated}>
+        <button
+          className="w-full min-h-[52px] py-3 px-5 flex items-center justify-center gap-[17px] [border:1px_solid_var(--brand)] rounded-[9px] [background:var(--brand)] text-[color:var(--on-brand)] text-[13px] font-semibold [transition:background_0.2s] [&:hover]:[background:var(--brand-hover)] [&:disabled]:[background:#e6eaf0] [&:disabled]:[border-color:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+          type="submit"
+          disabled={!hydrated}
+        >
           {hydrated ? "ادامه و انتخاب نقش" : "در حال آماده‌سازی فرم…"}
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
-        <p className={styles.formHint}>با دیدن نسخهٔ آزمایشی، حسابی برای شما ساخته نمی‌شود.</p>
+        <p className="text-[10px] leading-[1.9] text-muted text-center mt-[-7px] max-[521px]:text-[9px]">
+          با دیدن نسخهٔ آزمایشی، حسابی برای شما ساخته نمی‌شود.
+        </p>
       </form>
       {selectingRole && (
         <RoleSelectionDialog onConfirm={(role) => router.push(demoRolePaths[role])} />

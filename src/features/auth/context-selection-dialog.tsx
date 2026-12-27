@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { roleLabel, type ContextState, type SelectedContext } from "@/types/building-context";
 import Link from "next/link";
@@ -10,8 +9,6 @@ import { useBuildingContexts, useSelectBuildingContext } from "@/hooks/use-build
 import { ApiError } from "@/services/api-error";
 import { LogoutButton } from "./logout-dialog";
 import { normalizeDigits } from "./validation";
-import styles from "./role-selection.module.css";
-
 function searchable(value: string) {
   return normalizeDigits(value)
     .replaceAll("ي", "ی")
@@ -19,7 +16,6 @@ function searchable(value: string) {
     .toLowerCase()
     .replace(/[\s\u200c]+/g, "");
 }
-
 export function ContextSelectionDialog({
   initialData,
   onSelected,
@@ -48,14 +44,12 @@ export function ContextSelectionDialog({
   const selected = filtered.find((context) => context.contextCode === selectedCode);
   const error = selection.error ?? contexts.error;
   const unauthorized = error instanceof ApiError && error.status === 401;
-
   useEffect(() => {
     if (resumeMode) return;
     const dialog = dialogRef.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, [resumeMode]);
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
@@ -93,7 +87,6 @@ export function ContextSelectionDialog({
       },
     });
   }
-
   if (resumeMode) return <p role="status">در حال ورود به ساختمان…</p>;
   return (
     <dialog
@@ -147,12 +140,12 @@ export function ContextSelectionDialog({
           </label>
         )}
         {contexts.isPending ? (
-          <p role="status" className={styles.status}>
+          <p role="status" className="text-muted text-[11px] leading-[2] [&:not(:empty)]:mt-3">
             در حال دریافت ساختمان‌ها…
           </p>
         ) : null}
         {contexts.isSuccess && choices.length === 0 && (
-          <p className={styles.previewNote}>
+          <p className="text-muted [background:var(--canvas)] [border:1px_solid_var(--line)] rounded-[8px] py-[11px] px-3 text-[10px] leading-[2] mt-5">
             هنوز عضو هیچ ساختمانی نیستید. اگر انتظار دارید ساختمانی اینجا باشد، از مدیر ساختمان
             بخواهید عضویت شما را بررسی کند.
           </p>
@@ -206,24 +199,27 @@ export function ContextSelectionDialog({
           </div>
         )}
         {error && (
-          <p role="alert" className={styles.status}>
+          <p role="alert" className="text-muted text-[11px] leading-[2] [&:not(:empty)]:mt-3">
             {error.message}
           </p>
         )}
         {notice && (
-          <p role="status" className={styles.status}>
+          <p role="status" className="text-muted text-[11px] leading-[2] [&:not(:empty)]:mt-3">
             {notice}
           </p>
         )}
         <div className="shrink-0 empty:hidden [&>*]:mt-0! [&>*]:min-h-11! [&>*]:py-2!">
           {unauthorized ? (
-            <a href={`${routes.login}?mode=live`} className={styles.confirm}>
+            <a
+              href={`${routes.login}?mode=live`}
+              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+            >
               ورود مجدد
             </a>
           ) : contexts.isError ? (
             <button
               type="button"
-              className={styles.confirm}
+              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
               onClick={() => contexts.refetch()}
               disabled={contexts.isFetching}
             >
@@ -233,7 +229,7 @@ export function ContextSelectionDialog({
             choices.length > 0 && (
               <button
                 type="submit"
-                className={styles.confirm}
+                className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
                 disabled={
                   !selected || contexts.isFetching || selection.isPending || selection.isSuccess
                 }

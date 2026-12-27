@@ -19,6 +19,7 @@ export type PanelMenu = {
   children: PanelMenu[];
 };
 export type SelectedContext = {
+  permissions?: string[] | Record<string, boolean>;
   navigation?: PanelMenu[];
   subscription?: {
     planCode: string | null;
@@ -113,6 +114,15 @@ function details(data: Record<string, unknown>) {
   );
 
   return {
+    permissions: Array.isArray(data.permissions)
+      ? data.permissions.filter((value): value is string => typeof value === "string")
+      : record(data.permissions)
+        ? (Object.fromEntries(
+            Object.entries(record(data.permissions)!).filter(
+              ([, value]) => typeof value === "boolean",
+            ),
+          ) as Record<string, boolean>)
+        : undefined,
     navigation,
     features,
     subscription:

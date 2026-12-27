@@ -5,31 +5,6 @@ import { loginWithPassword } from "@/services/server/auth.service";
 
 const noStore = { "Cache-Control": "no-store" };
 
-async function keepUpstreamSession(upstream: Response): Promise<boolean> {
-  const lines =
-    typeof upstream.headers.getSetCookie === "function" ? upstream.headers.getSetCookie() : [];
-  if (lines.length === 0) return false;
-  const jar = await cookies();
-  let kept = false;
-  for (const line of lines) {
-    const [pair, ...attributes] = line.split(";").map((part) => part.trim());
-    const separator = pair.indexOf("=");
-    if (separator <= 0) continue;
-    const name = pair.slice(0, separator);
-    const value = pair.slice(separator + 1);
-    const flags = attributes.map((attribute) => attribute.toLowerCase());
-    const sameSite = flags.find((flag) => flag.startsWith("samesite="))?.split("=")[1];
-    jar.set(name, value, {
-      httpOnly: flags.includes("httponly"),
-      secure: process.env.NODE_ENV === "production" || flags.includes("secure"),
-      sameSite: sameSite === "strict" ? "strict" : sameSite === "none" ? "none" : "lax",
-      path: "/",
-    });
-    kept = true;
-  }
-  return kept;
-}
-
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -58,8 +33,7 @@ export async function POST(request: Request) {
       mobile: normalizeMobile(mobile),
       password,
     });
-    const hasSessionCookie = await keepUpstreamSession(result.upstream);
-    if (!result.token && !hasSessionCookie) {
+    if (!result.token) {
       return Response.json(
         { message: "ورود تأیید شد اما نشست کاربری برنگشت." },
         { status: 502, headers: noStore },

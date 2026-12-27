@@ -52,6 +52,12 @@ export function panelAccess(data: SelectedContext, now: number) {
   const buildingDetails = allowed("building.details", "basic");
   const finance = allowed("finance.base");
   const tickets = allowed("ticket");
+  const permission = (key: string) =>
+    data.permissions === undefined
+      ? undefined
+      : Array.isArray(data.permissions)
+        ? data.permissions.includes(key)
+        : data.permissions[key];
   const unitDetails = buildingDetails && allowed("unit.details");
   return {
     planName,
@@ -62,6 +68,8 @@ export function panelAccess(data: SelectedContext, now: number) {
     buildingDetails,
     finance,
     tickets,
+    ticketList: tickets && permission("ticket.view_any") !== false,
+    chequeList: finance && permission("cheque.view") !== false,
     unitDetails,
     importUnits: buildingDetails && allowed("manage_tools", "bld_excel_import"),
     expense: finance && allowed("finance.base", "expenses_basic"),

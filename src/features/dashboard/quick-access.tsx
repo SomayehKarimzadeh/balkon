@@ -5,13 +5,14 @@ import { CircleHelp, ReceiptText, Rocket, TrendingUp, Wallet, Zap } from "lucide
 import { routes } from "@/config/routes";
 import { IconTile } from "./ui";
 import { SetupDialog } from "./setup-dialog";
-import styles from "./workspace.module.css";
-
 export function QuickAccess() {
   const [setupOpen, setSetupOpen] = useState(false);
   return (
-    <section className={styles.quickAccess} aria-label="دسترسی سریع">
-      <div className={styles.quickHeader}>
+    <section
+      className="bg-white [border:1px_solid_var(--border)] rounded-[14px] p-[18px] mb-5 max-[768px]:py-[15px] max-[768px]:px-3 max-[768px]:mb-[15px]"
+      aria-label="دسترسی سریع"
+    >
+      <div className="flex items-center justify-between gap-[10px] mb-[15px] [&_h2]:flex [&_h2]:gap-[7px] [&_h2]:items-center [&_h2]:text-[13px] [&_h2]:font-bold [&_h2_svg]:text-[color:var(--accent)] [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:flex [&_p]:items-center [&_p]:gap-[5px] max-[1024px]:[&_p]:hidden max-[768px]:mb-[17px]">
         <h2>
           <Zap size={17} aria-hidden="true" />
           دسترسی سریع
@@ -21,12 +22,14 @@ export function QuickAccess() {
           برای شروع، اطلاعات ساختمان را از فایل وارد کنید.
         </p>
       </div>
-      <div className={styles.quickGrid}>
+      <div className="grid grid-cols-[1.55fr_repeat(3,_1fr)] gap-3 max-[1280px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[768px]:gap-[10px] max-[768px]:[&_>_:last-child]:[grid-column:1/-1] max-[768px]:[&_>_:last-child]:flex-row max-[768px]:[&_>_:last-child]:items-center max-[768px]:[&_>_:last-child]:min-h-[73px] max-[768px]:[&_>_:last-child]:gap-3">
         <button
-          className={`${styles.quickAction} ${styles.setupAction}`}
+          className="relative flex items-center gap-[11px] text-start py-[15px] px-[13px] min-h-[87px] bg-white [border:1px_solid_var(--border)] rounded-[11px] [font:inherit] cursor-pointer [transition:border-color_0.2s,_box-shadow_0.2s] [&:hover]:[border-color:#bac9dc] [&:hover]:[box-shadow:0_4px_12px_#142b4407] [&_strong]:block [&_strong]:text-[11px] [&_strong]:[font-weight:650] [&_small]:block [&_small]:mt-[5px] [&_small]:text-[color:var(--secondary)] [&_small]:text-[9px] [&_small]:leading-[1.9] max-[768px]:py-[14px] max-[768px]:px-[10px] max-[768px]:min-h-[85px] max-[768px]:gap-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile]:rounded-[9px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[19px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[768px]:[&_small]:leading-[1.8] max-[768px]:[&_small]:mt-[3px] max-[768px]:[&.ui-workspace-setupAction]:[grid-column:1/-1] max-[768px]:[&.ui-workspace-setupAction]:flex-row max-[768px]:[&.ui-workspace-setupAction]:items-center max-[768px]:[&.ui-workspace-setupAction]:min-h-[87px] max-[768px]:[&.ui-workspace-setupAction]:gap-3 max-[768px]:[&.ui-workspace-setupAction]:py-4 max-[768px]:[&.ui-workspace-setupAction]:px-3 ui-workspace-setupAction [background:linear-gradient(110deg,_#f8f3e7,_#fffcf5)] [border:1px_dashed_#d1b16e]"
           onClick={() => setSetupOpen(true)}
         >
-          <span className={styles.setupBadge}>شروع از اینجا</span>
+          <span className="absolute [top:-9px] [inset-inline-start:12px] text-[color:#896325] [background:#f4e3ba] rounded-[5px] py-[1px] px-[7px] text-[8px]">
+            شروع از اینجا
+          </span>
           <IconTile icon={Rocket} tone="gold" />
           <span>
             <strong>راه‌اندازی سریع ساختمان</strong>
@@ -57,7 +60,7 @@ export function QuickAccess() {
           },
         ].map((item) => (
           <Link
-            className={styles.quickAction}
+            className="relative flex items-center gap-[11px] text-start py-[15px] px-[13px] min-h-[87px] bg-white [border:1px_solid_var(--border)] rounded-[11px] [font:inherit] cursor-pointer [transition:border-color_0.2s,_box-shadow_0.2s] [&:hover]:[border-color:#bac9dc] [&:hover]:[box-shadow:0_4px_12px_#142b4407] [&_strong]:block [&_strong]:text-[11px] [&_strong]:[font-weight:650] [&_small]:block [&_small]:mt-[5px] [&_small]:text-[color:var(--secondary)] [&_small]:text-[9px] [&_small]:leading-[1.9] max-[768px]:py-[14px] max-[768px]:px-[10px] max-[768px]:min-h-[85px] max-[768px]:gap-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile]:rounded-[9px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[19px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[768px]:[&_small]:leading-[1.8] max-[768px]:[&_small]:mt-[3px] max-[768px]:[&.ui-workspace-setupAction]:[grid-column:1/-1] max-[768px]:[&.ui-workspace-setupAction]:flex-row max-[768px]:[&.ui-workspace-setupAction]:items-center max-[768px]:[&.ui-workspace-setupAction]:min-h-[87px] max-[768px]:[&.ui-workspace-setupAction]:gap-3 max-[768px]:[&.ui-workspace-setupAction]:py-4 max-[768px]:[&.ui-workspace-setupAction]:px-3"
             key={item.id}
             href={`${routes.dashboard("manager", "finance")}#${item.id}`}
           >

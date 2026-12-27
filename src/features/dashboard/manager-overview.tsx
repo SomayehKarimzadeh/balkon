@@ -1,13 +1,11 @@
 "use client";
 import type { PanelAccess } from "./panel-access";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Building2, ClipboardList, FileSpreadsheet, Megaphone } from "lucide-react";
+import { ArrowLeft, Building2, FileSpreadsheet, Megaphone } from "lucide-react";
 import { building, formatNumber as fa } from "./demo-data";
 import type { Movement } from "./trial-ledger";
 import { Modal } from "./modal";
 import { SetupDialog } from "./setup-dialog";
-import home from "./home-overview.module.css";
-
 export type PanelTicket = {
   title: string;
   done: boolean;
@@ -16,7 +14,7 @@ export type PanelTicket = {
   unit?: number;
 };
 export type Destination =
-  "expense" | "income" | "building" | "notice" | "tickets" | "debtors" | "finance";
+  "expense" | "income" | "charge" | "building" | "notice" | "tickets" | "debtors" | "finance";
 const surface =
   "min-w-0 rounded-2xl border border-slate-200/90 bg-white shadow-[0_3px_10px_#0c294408]";
 function BalconySkyline() {
@@ -77,36 +75,29 @@ function BalconySkyline() {
 export function ManagerOverview({
   buildingStats,
   setup,
+  requests,
+  dashboard,
   financeSummary,
   entries,
-  tickets,
   access,
   finance,
   units,
-  support,
   go,
   latest,
 }: {
   buildingStats?: ReactNode;
   setup?: ReactNode;
+  requests?: ReactNode;
+  dashboard?: ReactNode;
   financeSummary?: ReactNode;
   entries: Movement[];
-  tickets: PanelTicket[];
   access: PanelAccess;
   finance: boolean;
   units: boolean;
-  support: boolean;
   go: (to: Destination, index?: number) => void;
   latest?: string;
 }) {
   const [dialog, setDialog] = useState<"setup" | "occupancy" | null>(null);
-  const [onlyUrgent, setOnlyUrgent] = useState(false);
-  const open = tickets
-    .map((t, index) => ({ ...t, index }))
-    .filter((t) => !t.done)
-    .sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
-  const urgent = open.filter((t) => t.urgent).length;
-  const visibleTickets = onlyUrgent ? open.filter((t) => t.urgent) : open;
   const actions = [
     ...(units
       ? [
@@ -122,119 +113,72 @@ export function ManagerOverview({
   ];
   return (
     <>
-      <div className={home.top}>
-        {(finance || units) && (
-          <section
-            aria-label={finance ? "وضعیت مالی ساختمان" : "اطلاعات ساختمان"}
-            className={home.hero}
-          >
-            {finance ? (
-              <button type="button" className={home.heroButton} onClick={() => go("finance")}>
-                <BalconySkyline />
-                {financeSummary || (
-                  <span className="relative py-4">گزارش مالی برای این حساب فعال نیست.</span>
-                )}
-              </button>
-            ) : (
-              <button
-                className="relative flex min-h-28 flex-1 flex-col items-start justify-center overflow-hidden px-4 py-3 text-start sm:min-h-40 sm:px-7"
-                onClick={() => go("building")}
-              >
-                <BalconySkyline />
-                <span className="relative flex items-center gap-2 text-xs text-slate-100 sm:text-sm">
-                  <Building2 size={17} />
-                  اطلاعات ساختمان
-                  <ArrowLeft size={15} />
-                </span>
-                <strong className="relative mt-1 max-w-[65%] text-xl leading-relaxed tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
-                  {fa(building.units)} <span className="text-xs font-medium sm:text-sm">واحد</span>
-                </strong>
-                <span className="relative mt-1 max-w-[63%] text-[11px] text-blue-100 sm:text-xs">
-                  مشاهدهٔ واحدها و اطلاعیه‌ها
-                </span>
-              </button>
-            )}
-            {actions.length > 0 && (
-              <div className="m-2 mt-0 flex gap-1 rounded-2xl border border-white/15 bg-[#071c32]/45 p-1 sm:m-3 sm:mt-0">
-                {actions.map((a) => (
-                  <button
-                    key={a.title}
-                    disabled={!a.allowed}
-                    onClick={a.run}
-                    className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 font-semibold! transition hover:bg-slate-200/30 active:bg-slate-200/40 xl:flex-row xl:gap-2"
-                  >
-                    <span className={"rounded-xl p-1.5 " + a.color}>
-                      <a.icon size={17} />
-                    </span>
-                    {a.title}
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-        {setup}
-      </div>
-      {buildingStats && <div className={home.stats}>{buildingStats}</div>}
-      <div className="order-3 grid grid-cols-1 items-start gap-3">
-        {support && (
-          <section className={home.requests}>
-            <div className={home.requestsHeader}>
-              <h2 className={home.requestsHeading}>
-                <ClipboardList size={18} />
-                درخواست‌های فعال
-                <span className={home.demo}>آزمایشی</span>
-              </h2>
-              <button className={home.allRequests} onClick={() => go("tickets")}>
-                مشاهده همه درخواست‌ها
-                <ArrowLeft size={14} />
-              </button>
-            </div>
-            <div className={home.filters}>
-              {[false, true].map((flag) => (
+      {dashboard ? (
+        dashboard
+      ) : (
+        <div className="grid grid-cols-[minmax(0,_1fr)] gap-5 items-stretch min-[1024px]:grid-cols-[minmax(0,_1.5fr)_minmax(0,_1fr)] max-[480px]:gap-4">
+          {(finance || units) && (
+            <section
+              aria-label={finance ? "وضعیت مالی ساختمان" : "اطلاعات ساختمان"}
+              className="relative flex flex-col min-w-0 overflow-hidden rounded-[22px] [background:linear-gradient(120deg,_#1d4b6a,_#0b2744)] text-white"
+            >
+              {finance ? (
                 <button
-                  key={String(flag)}
-                  aria-pressed={flag === onlyUrgent}
-                  onClick={() => setOnlyUrgent(flag)}
-                  className={home.filter}
+                  type="button"
+                  className="relative flex flex-1 items-center min-h-[260px] w-full p-7 text-start [&:focus-visible]:[outline:3px_solid_#f4cb82] [&:focus-visible]:[outline-offset:-5px] max-[480px]:min-h-[240px] max-[480px]:p-5"
+                  onClick={() => go("finance")}
                 >
-                  {flag ? "فوری" : "همه"} · {fa(flag ? urgent : open.length)}
+                  <BalconySkyline />
+                  {financeSummary || (
+                    <span className="relative py-4">گزارش مالی برای این حساب فعال نیست.</span>
+                  )}
                 </button>
-              ))}
-            </div>
-            <div className={home.requestList}>
-              {!visibleTickets.length && (
-                <p className="py-6 text-sm text-muted">
-                  {onlyUrgent ? "درخواست فوری ندارید." : "همهٔ درخواست‌ها رسیدگی شده‌اند."}
-                </p>
+              ) : (
+                <button
+                  className="relative flex min-h-28 flex-1 flex-col items-start justify-center overflow-hidden px-4 py-3 text-start sm:min-h-40 sm:px-7"
+                  onClick={() => go("building")}
+                >
+                  <BalconySkyline />
+                  <span className="relative flex items-center gap-2 text-xs text-slate-100 sm:text-sm">
+                    <Building2 size={17} />
+                    اطلاعات ساختمان
+                    <ArrowLeft size={15} />
+                  </span>
+                  <strong className="relative mt-1 max-w-[65%] text-xl leading-relaxed tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
+                    {fa(building.units)}{" "}
+                    <span className="text-xs font-medium sm:text-sm">واحد</span>
+                  </strong>
+                  <span className="relative mt-1 max-w-[63%] text-[11px] text-blue-100 sm:text-xs">
+                    مشاهدهٔ واحدها و اطلاعیه‌ها
+                  </span>
+                </button>
               )}
-              {visibleTickets.slice(0, 3).map((t) => (
-                <button
-                  key={t.index}
-                  onClick={() => go("tickets", t.index)}
-                  className={home.request}
-                >
-                  <span
-                    className={
-                      "size-2 shrink-0 rounded-full " + (t.urgent ? "bg-rose-500" : "bg-slate-300")
-                    }
-                  />
-                  <span className={home.requestTitle}>
-                    {t.title}
-                    {t.unit && (
-                      <small className="block font-normal text-muted">واحد {fa(t.unit)}</small>
-                    )}
-                  </span>
-                  <span className={home.status} data-urgent={!!t.urgent}>
-                    {t.urgent ? "فوری" : t.status || "باز"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-      {units && (
+              {actions.length > 0 && (
+                <div className="m-2 mt-0 flex gap-1 rounded-2xl border border-white/15 bg-[#071c32]/45 p-1 sm:m-3 sm:mt-0">
+                  {actions.map((a) => (
+                    <button
+                      key={a.title}
+                      disabled={!a.allowed}
+                      onClick={a.run}
+                      className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 font-semibold! transition hover:bg-slate-200/30 active:bg-slate-200/40 xl:flex-row xl:gap-2"
+                    >
+                      <span className={"rounded-xl p-1.5 " + a.color}>
+                        <a.icon size={17} />
+                      </span>
+                      {a.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+          {setup}
+        </div>
+      )}
+      {!dashboard && buildingStats && <div className="min-w-0">{buildingStats}</div>}
+      {requests}
+      {dashboard && setup}
+      {units && !dashboard && (
         <div className="order-4 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs">
           <button
             className="max-w-full truncate rounded-lg px-2 py-3 text-brand hover:underline"

@@ -3,6 +3,8 @@ let requests = [];
 const saved = new Map();
 let menu;
 let tier;
+let dashboardScenario;
+let dashboardCalls = [];
 const revokedTokens = new Set();
 const availableContexts = [
   {
@@ -32,6 +34,159 @@ const send = (res, status, body) => {
 };
 http
   .createServer(async (req, res) => {
+    if (req.url.startsWith("/_test/dashboard-guide/") && req.method === "POST") {
+      dashboardScenario = req.url.split("/").pop();
+      dashboardCalls = [];
+      return send(res, 200, { ok: true });
+    }
+    if (req.url === "/_test/dashboard-guide-calls") return send(res, 200, dashboardCalls);
+    if (
+      dashboardScenario &&
+      [
+        "/api/v1/finance/dashboard/summary",
+        "/api/v1/dashboard/overview",
+        "/api/v1/finance/reports/units/debts",
+        "/api/v1/finance/cheques",
+        "/api/v1/tickets",
+      ].some((path) => req.url.startsWith(path))
+    ) {
+      const url = new URL(req.url, "http://localhost"),
+        p = url.searchParams;
+      dashboardCalls.push({ path: url.pathname, query: Object.fromEntries(p) });
+      if (!saved.get(req.headers.authorization)) return send(res, 403, { success: false });
+      const unavailable = dashboardScenario === "null",
+        empty = dashboardScenario === "empty";
+      const base = { success: true, code: "SUCCESS_READ_DATA" };
+      if (url.pathname === "/api/v1/dashboard/overview")
+        return send(res, 200, {
+          ...base,
+          data: {
+            asOfDate: "2026-12-27",
+            checkedAt: "2026-12-27T10:00:00+03:30",
+            openTicketCount: unavailable ? null : empty ? 0 : 4,
+            building: {
+              unitsCount: 40,
+              occupiedUnitsCount: 32,
+              needsReviewUnitsCount: 2,
+              unknownOccupancyUnitsCount: 3,
+              occupancyRatePercent: 80,
+              peopleCountWithoutFamily: 65,
+              peopleCountWithFamily: unavailable ? null : 108,
+              familyMembersCount: unavailable ? null : 43,
+              ownersCount: 42,
+              tenantsCount: 24,
+            },
+          },
+        });
+      if (url.pathname === "/api/v1/finance/dashboard/summary")
+        return send(res, 200, {
+          ...base,
+          data: {
+            currency: "IRR",
+            asOfDate: p.get("toDate") || "2026-12-27",
+            checkedAt: "2026-12-27T10:00:00+03:30",
+            period: {
+              fromDate: p.get("fromDate") || "2026-12-01",
+              toDate: p.get("toDate") || "2026-12-27",
+            },
+            summary: unavailable
+              ? null
+              : {
+                  unitsCount: 40,
+                  totalDebtAmount: "38000000",
+                  totalOverdueAmount: "24500000",
+                  debtorUnitsCount: 12,
+                  overdueUnitsCount: 7,
+                  charges: {
+                    collectedAmount: "36000000",
+                    issuedAmount: "48000000",
+                    fullyPaidCount: 30,
+                    issuedCount: 40,
+                  },
+                },
+            balances: {
+              totalBalanceAmount: "82500000",
+              cashBalanceAmount: "0",
+              bankBalanceAmount: "82500000",
+              reservedChequeAmount: unavailable ? "0" : "20000000",
+              balanceAfterChequeCommitmentsAmount: unavailable ? "0" : "62500000",
+            },
+            cashFlow: unavailable ? null : { inflowAmount: "48000000", outflowAmount: "53500000" },
+          },
+        });
+      if (url.pathname === "/api/v1/finance/reports/units/debts")
+        return send(res, 200, {
+          ...base,
+          data: {
+            asOfDate: p.get("toDate"),
+            summary: { debtorUnitsCount: 8 },
+            access: { maxResults: 3, isLimited: true },
+            items: empty
+              ? []
+              : [
+                  {
+                    unit: { blockName: "الف", number: "۱۰۱" },
+                    debtAmount: "9007199254740993123",
+                    overdueAmount: "6000000",
+                    unpaidDueCount: 3,
+                  },
+                ],
+          },
+        });
+      const page = Number(p.get("page"));
+      if (url.pathname === "/api/v1/finance/cheques") {
+        if (dashboardScenario === "partial" && page === 2 && !p.has("dueFromDate"))
+          return send(res, 503, { success: false });
+        const row = {
+          id: `cheque-${page}`,
+          direction: "issued",
+          status: page === 1 ? "issued" : "partially_cleared",
+          dueDate: p.get("dueFromDate") || p.get("dueToDate"),
+          pendingAmount: page === 1 ? "3000000" : "2000000",
+        };
+        return send(res, 200, {
+          ...base,
+          data: {
+            items: empty
+              ? []
+              : [
+                  row,
+                  ...(page === 2
+                    ? [{ ...row, id: "settled", status: "cleared", pendingAmount: "9000000" }]
+                    : []),
+                ],
+            pagination: { page, lastPage: empty ? 1 : 2 },
+          },
+        });
+      }
+      if (url.pathname === "/api/v1/tickets") {
+        const status = p.get("status"),
+          old = status === "in_progress" && page === 2;
+        const item = {
+          id: `${status}-${page}`,
+          type: "request",
+          title: old ? "قدیمی‌ترین درخواست واقعی" : "درخواست واقعی " + status + page,
+          category: { name: "تأسیسات" },
+          status,
+          priority: page === 2 ? "high" : "normal",
+          createdAt:
+            dashboardScenario === "invalid-date"
+              ? "not-a-date"
+              : old
+                ? "2026-12-19T23:30:00Z"
+                : page === 1
+                  ? "2026-12-26T09:00:00+03:30"
+                  : "2026-12-20T09:00:00+03:30",
+        };
+        return send(res, 200, {
+          ...base,
+          data: {
+            items: p.get("priority") === "high" && item.priority !== "high" ? [] : [item],
+            pagination: { page, lastPage: 2 },
+          },
+        });
+      }
+    }
     if (req.url.startsWith("/api/v1/finance/reports/accounts/balances") && req.method === "GET") {
       const p = new URL(req.url, "http://localhost").searchParams;
       if (
@@ -140,6 +295,8 @@ http
       saved.clear();
       menu = undefined;
       tier = undefined;
+      dashboardScenario = undefined;
+      dashboardCalls = [];
       revokedTokens.clear();
       return send(res, 200, { ok: true });
     }
@@ -350,6 +507,14 @@ http
       });
     }
     if (req.url === "/api/v1/auth/login") {
+      if (body.mobile === "09123456789" && body.password === "222222") {
+        res.setHeader("Set-Cookie", "upstream_session=unused; Path=/; HttpOnly");
+        return send(res, 200, {
+          success: true,
+          message: "ورود بدون توکن",
+          data: null,
+        });
+      }
       if (body.mobile === "09123456789" && body.password === "654987") {
         return send(res, 200, {
           success: true,

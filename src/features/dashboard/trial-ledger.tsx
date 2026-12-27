@@ -1,12 +1,13 @@
-﻿import type { PanelAccess } from "./panel-access";
+import type { PanelAccess } from "./panel-access";
 import { useState } from "react";
 import { normalizeDigits } from "@/features/auth/validation";
 import { units, formatNumber as fa, debtors } from "./demo-data";
 import { ArrowDownLeft, ArrowUpRight, ReceiptText } from "lucide-react";
 import { Modal } from "./modal";
-import styles from "./finance-actions.module.css";
-
-export type Movement = { title: string; delta: number };
+export type Movement = {
+  title: string;
+  delta: number;
+};
 const input = "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 px-3 text-base!";
 const action = "min-h-11 rounded-xl bg-brand px-3 text-sm! font-bold! text-white";
 function parseAmount(value: string) {
@@ -101,38 +102,47 @@ export function Ledger({
     !access.expense || (initialMode === "income" && access.income),
   );
   const [error, setError] = useState("");
-  const [chargeOpen, setChargeOpen] = useState(false);
+  const [chargeOpen, setChargeOpen] = useState(initialMode === "charge" && access.charge);
   const label = income ? "دریافت" : "هزینه";
   return (
-    <section className={styles.section} aria-label="عملیات مالی">
-      <div className={styles.header}>
+    <section
+      className="min-w-0 [border:1px_solid_#dce5ef] rounded-[20px] p-5 bg-white text-[color:#193c5b] max-[640px]:p-4"
+      aria-label="عملیات مالی"
+    >
+      <div className="flex items-center flex-wrap gap-3 justify-between mb-4">
         <h2 className="font-bold">عملیات مالی</h2>
-        <span className={styles.badge}>آزمایشی · بدون ثبت واقعی</span>
+        <span className="rounded-[8px] [background:#fff5df] text-[color:#79500e] py-1 px-[10px] text-[14px]">
+          آزمایشی · بدون ثبت واقعی
+        </span>
       </div>
-      <div className={styles.actions} role="group" aria-label="انتخاب عملیات مالی">
+      <div
+        className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-3 max-[640px]:grid-cols-[minmax(0,_1fr)]"
+        role="group"
+        aria-label="انتخاب عملیات مالی"
+      >
         {[false, true].map((value) => (
           <button
             key={String(value)}
             disabled={value ? !access.income : !access.expense}
             type="button"
             aria-pressed={income === value && (value ? access.income : access.expense)}
-            className={styles.action}
+            className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_#d6e0ec] rounded-[14px] p-4 bg-white text-[color:#193c5b] text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:#f6f9fd] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:#f0f6ff] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
             data-tone={value ? "income" : "expense"}
             onClick={() => {
               setIncome(value);
               setError("");
             }}
           >
-            <span className={styles.icon}>
+            <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] text-[color:var(--action-color)] [background:var(--action-soft)]">
               {value ? (
                 <ArrowDownLeft size={19} aria-hidden="true" />
               ) : (
                 <ArrowUpRight size={19} aria-hidden="true" />
               )}
             </span>
-            <span className={styles.actionText}>
+            <span className="grid gap-1 min-w-0 [&_strong]:text-[16px] [&_strong]:leading-[1.8]">
               <strong>{value ? "ثبت دریافت" : "ثبت هزینه"}</strong>
-              <span className={styles.hint}>
+              <span className="text-[14px] leading-[1.8] text-[color:#4b5e73]">
                 {income === value && (value ? access.income : access.expense)
                   ? "✓ انتخاب شده"
                   : value
@@ -145,24 +155,26 @@ export function Ledger({
         <button
           type="button"
           disabled={!access.charge}
-          className={styles.action}
+          className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_#d6e0ec] rounded-[14px] p-4 bg-white text-[color:#193c5b] text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:#f6f9fd] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:#f0f6ff] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
           data-tone="charge"
           onClick={() => setChargeOpen(true)}
           aria-haspopup="dialog"
         >
-          <span className={styles.icon}>
+          <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] text-[color:var(--action-color)] [background:var(--action-soft)]">
             <ReceiptText size={20} aria-hidden="true" />
           </span>
-          <span className={styles.actionText}>
+          <span className="grid gap-1 min-w-0 [&_strong]:text-[16px] [&_strong]:leading-[1.8]">
             <strong>محاسبه شارژ</strong>
-            <span className={styles.hint}>تقسیم هزینه بین واحدها</span>
+            <span className="text-[14px] leading-[1.8] text-[color:#4b5e73]">
+              تقسیم هزینه بین واحدها
+            </span>
           </span>
         </button>
       </div>
       {(income ? access.income : access.expense) && (
         <form
           key={label}
-          className={styles.form}
+          className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 mt-5 [border-top:1px_solid_#e1e8f0] pt-5 [&_h3]:[grid-column:1_/_-1] [&_h3]:m-0 [&_h3]:font-bold max-[640px]:grid-cols-[minmax(0,_1fr)] max-[640px]:[&_button]:[grid-column:1_/_-1] max-[640px]:[&_p]:[grid-column:1_/_-1]"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -183,7 +195,7 @@ export function Ledger({
           }}
         >
           <h3>ثبت آزمایشی {label}</h3>
-          <label className={styles.field}>
+          <label className="grid gap-2 min-w-0 text-[color:#304c67] text-[16px] [&_input]:min-h-[52px]">
             شرح {label}
             <input
               name="title"
@@ -194,7 +206,7 @@ export function Ledger({
               aria-label={"شرح " + label}
             />
           </label>
-          <label className={styles.field}>
+          <label className="grid gap-2 min-w-0 text-[color:#304c67] text-[16px] [&_input]:min-h-[52px]">
             مبلغ (تومان)
             <input
               className={input}

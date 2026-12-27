@@ -8,8 +8,6 @@ import { useDemo } from "./demo-context";
 import { Disclosure } from "./disclosure";
 import { SetupDialog } from "./setup-dialog";
 import { PageHeading, SectionHeading, Pill } from "./ui";
-import styles from "./workspace.module.css";
-
 function UnitTable() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -21,8 +19,8 @@ function UnitTable() {
   );
   return (
     <>
-      <div className={styles.filterBar}>
-        <label className={styles.searchField}>
+      <div className="flex gap-[10px] items-center justify-between flex-wrap mb-[15px] max-[768px]:items-stretch">
+        <label className="relative flex-1 max-w-[300px] [&_input]:w-full [&_input]:min-h-[41px] [&_input]:pt-[9px] [&_input]:pr-9 [&_input]:pb-[9px] [&_input]:pl-3 [&_input]:[font:inherit] [&_input]:text-[11px] [&_input]:[border:1px_solid_var(--border)] [&_input]:bg-white [&_input]:rounded-[9px] [&_input]:text-[color:var(--text)] [&_svg]:absolute [&_svg]:[right:12px] [&_svg]:[top:12px] [&_svg]:text-[color:#93a2b3] max-[768px]:max-w-[none]">
           <span className="sr-only">جستجوی واحد یا ساکن</span>
           <Search size={16} aria-hidden="true" />
           <input
@@ -31,7 +29,10 @@ function UnitTable() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <div className={styles.segmented} aria-label="فیلتر وضعیت واحد">
+        <div
+          className="flex gap-1 p-1 [background:#e8edf4] rounded-[9px] flex-wrap [&_button]:border-0 [&_button]:[background:transparent] [&_button]:py-[7px] [&_button]:px-3 [&_button]:[font:inherit] [&_button]:text-[11px] [&_button]:rounded-[7px] [&_button]:text-[color:#7e8ea0] [&_button]:cursor-pointer [&_button[aria-pressed=true]]:bg-white [&_button[aria-pressed=true]]:text-brand [&_button[aria-pressed=true]]:[box-shadow:0_2px_5px_#123b6307] max-[768px]:justify-center max-[768px]:[&_button]:text-[10px] max-[768px]:[&_button]:px-[10px]"
+          aria-label="فیلتر وضعیت واحد"
+        >
           {[
             { value: "all", label: "همه" },
             { value: "occupied", label: "ساکن" },
@@ -49,12 +50,12 @@ function UnitTable() {
         </div>
       </div>
       <div
-        className={styles.tableScroll}
+        className="overflow-x-auto max-w-[100%]"
         tabIndex={0}
         role="region"
         aria-label="جدول واحدها، قابل پیمایش افقی"
       >
-        <table className={styles.table}>
+        <table className="w-full border-collapse min-w-[570px] text-start [&_th]:text-[10px] [&_th]:text-[color:#8494a7] [&_th]:font-medium [&_th]:text-start [&_th]:py-[13px] [&_th]:px-[15px] [&_th]:[background:#f7f9fc] [&_th]:whitespace-nowrap [&_td]:[border-top:1px_solid_#edf1f6] [&_td]:py-[14px] [&_td]:px-[15px] [&_td]:text-[11px] [&_td]:whitespace-nowrap [&_tbody_tr:hover]:[background:#fcfdff]">
           <caption className="sr-only">واحدها و ساکنان نمونه ساختمان الماس</caption>
           <thead>
             <tr>
@@ -79,12 +80,15 @@ function UnitTable() {
             ))}
           </tbody>
         </table>
-        {!filtered.length && <p className={styles.empty}>واحدی با این مشخصات پیدا نشد.</p>}
+        {!filtered.length && (
+          <p className="text-center text-[color:var(--secondary)] py-[30px] px-[18px] text-[12px]">
+            واحدی با این مشخصات پیدا نشد.
+          </p>
+        )}
       </div>
     </>
   );
 }
-
 export function BuildingScreen({ role }: { role: DashboardRole }) {
   const manager = role === "manager";
   const { resident } = useDemo();
@@ -92,14 +96,14 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
   return (
     <>
       <PageHeading title="ساختمان" subtitle="مشخصات، اعضا و امکانات مجتمع مسکونی الماس" />
-      <div className={styles.buildingSummary}>
-        <span className={styles.buildingAvatar}>
+      <div className="flex gap-[18px] p-6 rounded-[14px] bg-white [border:1px_solid_var(--border)] items-center [&_>_.ui-workspace-buildingAvatar]:w-[65px] [&_>_.ui-workspace-buildingAvatar]:h-[65px] [&_>_.ui-workspace-buildingAvatar]:rounded-[17px] [&_h2]:text-[18px] [&_h2]:font-bold [&_p]:text-[11px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-1 max-[768px]:p-[18px] max-[768px]:gap-[13px] max-[768px]:[&_>_.ui-workspace-buildingAvatar]:w-[49px] max-[768px]:[&_>_.ui-workspace-buildingAvatar]:h-[56px] max-[768px]:[&_h2]:text-[15px]">
+        <span className="ui-workspace-buildingAvatar w-[49px] h-[49px] shrink-0 [background:var(--brand)] text-white rounded-[13px] grid place-items-center [box-shadow:0_4px_12px_#123b6318]">
           <Building2 size={32} aria-hidden="true" />
         </span>
         <div>
           <h2>{building.name}</h2>
           <p>{building.address}</p>
-          <div className={styles.buildingMetrics}>
+          <div className="flex gap-5 mt-[10px] flex-wrap text-[11px] text-[color:#6c8095] [&_strong]:text-brand [&_strong]:me-1 max-[768px]:gap-3 max-[768px]:text-[10px]">
             <span>
               <strong>۲۴</strong> واحد
             </span>
@@ -115,10 +119,10 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
           </div>
         </div>
       </div>
-      <div className={styles.twoColumns}>
+      <div className="[&_>_*]:min-w-0 grid grid-cols-[1.2fr_1fr] gap-5 [align-items:start] max-[1024px]:grid-cols-[1fr]">
         <div>
           <SectionHeading title={manager ? "مدیریت ساختمان" : "امکانات واحد من"} />
-          <div className={styles.list}>
+          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             {manager ? (
               <>
                 <Disclosure
@@ -159,7 +163,10 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
                   icon={Download}
                 >
                   <p>فایل نمونه را دریافت و اطلاعات واحدها را در مرورگر پیش‌نمایش کنید.</p>
-                  <button className={styles.secondaryButton} onClick={() => setSetupOpen(true)}>
+                  <button
+                    className="min-h-[41px] rounded-[9px] py-[9px] px-4 inline-flex items-center justify-center gap-[7px] [font:inherit] text-[11px] [font-weight:550] cursor-pointer text-brand! [border:1px_solid_var(--border)] bg-white [&:hover]:[background:var(--brand-soft)] [&:disabled]:opacity-[0.45] [&:disabled]:cursor-not-allowed"
+                    onClick={() => setSetupOpen(true)}
+                  >
                     انتخاب فایل اطلاعات
                   </button>
                 </Disclosure>
@@ -168,8 +175,8 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
               <>
                 <Disclosure
                   id="my-unit"
-                  title={`مشخصات واحد ${formatNumber(resident.unit)}`}
-                  description={`${resident.role} · طبقه ${formatNumber(resident.floor)}`}
+                  title={`\u0645\u0634\u062E\u0635\u0627\u062A \u0648\u0627\u062D\u062F ${formatNumber(resident.unit)}`}
+                  description={`${resident.role} \u00B7 \u0637\u0628\u0642\u0647 ${formatNumber(resident.floor)}`}
                   icon={Building2}
                 >
                   <p>مساحت: {formatNumber(resident.area)} متر مربع</p>
@@ -207,7 +214,7 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
         </div>
         <div>
           <SectionHeading title="خبرها و اطلاعیه‌ها" />
-          <div className={styles.list}>
+          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             <Disclosure
               id="notices"
               title="تابلوی اعلانات ساختمان"
@@ -215,7 +222,10 @@ export function BuildingScreen({ role }: { role: DashboardRole }) {
               icon={Bell}
             >
               {notices.map((notice) => (
-                <div className={styles.row} key={notice.title}>
+                <div
+                  className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
+                  key={notice.title}
+                >
                   <div>
                     <strong>{notice.title}</strong>
                     <p>{notice.text}</p>

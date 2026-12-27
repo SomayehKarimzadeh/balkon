@@ -15,3 +15,32 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Product and collaboration rules
+
+These are persistent requirements from the project owner. Apply them to future work without asking the owner to repeat them.
+
+### Audience and usability
+
+- The main users are building managers and people over 50. Prioritize readability, clear actions, and predictable behavior.
+- Use Persian, right-to-left layouts, familiar wording, visible field labels, and clear money units. Show Persian calendar dates while sending API dates in the required Gregorian format.
+- Prefer at least 16px for main content and 14px for secondary text. Controls should have at least a 48px touch target, visible keyboard focus, and sufficient contrast.
+- Pair action icons with text. Do not rely on color alone to communicate status. Keep loading, empty, unavailable, and error states distinct.
+- Responsive behavior is mandatory. On small screens, turn dense tables into readable cards instead of requiring horizontal scrolling to read essential information. Desktop tables may show the same data in columns.
+- For layout changes, verify representative widths of 320, 390, 768, and 1440 pixels. Do not let the whole page overflow horizontally.
+
+### Data and design
+
+- Keep the project's own UI/UX. Client reference files define requested data and behavior; their visual appearance and developer annotations are not automatically the desired product UI.
+- Connect real product screens to the backend. Never present reference-file numbers, mock records, or fabricated calculations as live building data.
+- Display genuine zero values. Hide fields that are unavailable or `null`. A failed request must not become a zero or an empty success state.
+- Use exact integer arithmetic (`BigInt`) for rial amounts. Do not subtract cheque commitments twice or add overdue debt to a total that already includes it.
+- Honor the selected building, role, plan, and explicit permissions. Keep credentials server-side. Load all necessary pages before displaying aggregate totals; report incomplete results as unknown.
+- Keep API paths, JSON field names, and technical implementation notes out of normal user-facing screens.
+
+### Code readability
+
+- Write code that a person can read easily: descriptive English names, small focused functions and components, explicit conditions, and straightforward data flow.
+- Avoid cryptic abbreviations, unnecessary indirection, clever one-liners, and mixing fetching, calculations, and large UI blocks in one function.
+- Put Tailwind utilities directly on the JSX element in the component that owns it. Do not create separate `*.styles.ts` dictionaries or global class-name lookup files. Small, descriptive variant maps or repeated class constants may live in the same component file when they improve readability. Do not reintroduce CSS Modules or static `style={...}` objects. Keep only the shared Tailwind setup and element defaults in `globals.css`.
+- Preserve existing authorized work. Run checks appropriate to the change, and state what was actually tested and any remaining backend limitations.
