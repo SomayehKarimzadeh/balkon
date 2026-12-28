@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { LoginAction } from "@/features/auth/login-action";
+import { LoginAction } from "@/features/auth/login/login-action";
 import Link from "next/link";
 import { Brand } from "./brand";
 export async function SiteHeader() {
@@ -13,7 +13,8 @@ export async function SiteHeader() {
           aria-label="منوی اصلی"
         >
           <Link href="/#about">دربارهٔ بالکن</Link>
-          <Link href="/#preview">نگاهی به سامانه</Link>
+          <Link href="/#product-preview">نگاهی به سامانه</Link>
+          <Link href="/#building-request">درخواست راه‌اندازی</Link>
           <Link href="/#faq">پرسش‌های متداول</Link>
         </nav>
         <LoginAction header hasToken={hasToken} />

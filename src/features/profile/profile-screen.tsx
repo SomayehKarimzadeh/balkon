@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert, LoaderCircle, RefreshCw, ShieldCheck } from "lucide-react";
 import { routes } from "@/config/routes";
 import { useProfile } from "@/hooks/use-profile";
-import { LogoutButton } from "@/features/auth/logout-dialog";
+import { LogoutButton } from "@/features/auth/logout/logout-dialog";
 import { ApiError } from "@/services/api-error";
 import type { UserProfile } from "@/types/profile";
 function display(value: string | number | null | undefined) {

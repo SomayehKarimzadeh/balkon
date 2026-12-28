@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { BuildingOverview } from "@/features/dashboard/building-overview";
+import { BuildingOverview } from "@/features/dashboard/building/building-overview";
 import type { Metadata } from "next";
 import { redirect, notFound } from "next/navigation";
 import { restoreSession } from "@/services/server/contexts.service";
 import { routes } from "@/config/routes";
-import { AccountPanel } from "@/features/dashboard/account-panel";
+import { AccountPanel } from "@/features/dashboard/shell/account-panel";
 
 export const metadata: Metadata = { title: "پنل ساختمان", robots: { index: false, follow: false } };
 export default async function PanelPage({ params }: { params: Promise<{ role: string }> }) {

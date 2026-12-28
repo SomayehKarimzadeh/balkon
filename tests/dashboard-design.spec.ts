@@ -18,12 +18,12 @@ test("dashboard changes navigation and presentation across mobile and desktop", 
   await page.getByRole("radio").first().check();
   await page.locator('button[type="submit"]').click();
   const home = page.getByRole("region", { name: "خلاصه خانه مدیر", exact: true });
-  await expect(home.getByRole("region", { name: "وضعیت مالی ساختمان", exact: true })).toContainText(
-    "۸۲٬۵۰۰٬۰۰۰",
+  await expect(home.getByRole("region", { name: "موجودی ساختمان", exact: true })).toContainText(
+    "۶۲٬۵۰۰٬۰۰۰",
   );
-  await expect(home.getByRole("region", { name: "خلاصه مالی خانه" })).toContainText("۳۶٬۰۰۰٬۰۰۰");
-  await expect(home.getByRole("region", { name: "نیازمند پیگیری" })).toContainText(
-    "چک‌های سررسیدگذشته",
+  await expect(home.getByRole("region", { name: "شارژهای این دوره" })).toContainText("۳۶٬۰۰۰٬۰۰۰");
+  await expect(home.getByRole("region", { name: "موجودی ساختمان" })).toContainText(
+    "پیگیری چک‌های صادرشده",
   );
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -32,12 +32,15 @@ test("dashboard changes navigation and presentation across mobile and desktop", 
     if (width >= 1024) {
       expect(nav!.width).toBe(240);
       expect(nav!.x + nav!.width).toBe(width);
-      await expect(home.getByRole("region", { name: "مقایسه گردش پول" })).toBeVisible();
     } else {
       expect(nav!.y + nav!.height).toBe(900);
-      await expect(home.getByRole("region", { name: "مقایسه گردش پول" })).toBeHidden();
-      await expect(home.getByLabel("نسبت وصول شارژ")).toHaveAttribute("value", "75");
     }
+    const cards = home.getByRole("group", { name: "کارت‌های خلاصه ساختمان" });
+    await expect(cards.locator(":scope > section")).toHaveCount(7);
+    const columns = await cards.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+    );
+    expect(columns).toBe(width >= 1280 ? 4 : width >= 768 ? 2 : 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

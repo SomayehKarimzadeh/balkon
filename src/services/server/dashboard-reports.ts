@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getApiUrl, API_ENDPOINTS } from "@/config/api";
 import { ApiError } from "@/services/api-error";
 import { fetchContexts, contextErrorResponse } from "./contexts.service";
-import { panelAccess } from "@/features/dashboard/panel-access";
+import { panelAccess } from "@/features/dashboard/shell/panel-access";
 import { integerAmount, localDay, shiftDay, validCount } from "@/lib/dashboard-metrics";
 
 type Row = Record<string, unknown>;

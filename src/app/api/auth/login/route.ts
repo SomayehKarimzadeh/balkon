@@ -1,5 +1,9 @@
 import { cookies } from "next/headers";
-import { normalizeMobile, validateMobile, validatePassword } from "@/features/auth/validation";
+import {
+  normalizeMobile,
+  validateMobile,
+  validatePassword,
+} from "@/features/auth/shared/validation";
 import { ApiError } from "@/services/api-error";
 import { loginWithPassword } from "@/services/server/auth.service";
 

@@ -20,7 +20,7 @@ test("manager pages and centered upload dialog keep their responsive layout", as
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await nav.getByRole("button", { name: "خانه", exact: true }).click();
-    const stats = page.getByRole("region", { name: "وضعیت ساختمان", exact: true });
+    const stats = page.getByRole("region", { name: "واحدهای ساختمان", exact: true });
     await expect(stats).toBeVisible();
     expect(
       await stats

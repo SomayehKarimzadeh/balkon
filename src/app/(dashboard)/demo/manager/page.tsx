@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ManagerHome } from "@/features/dashboard/manager-home";
+import { ManagerHome } from "@/features/dashboard/home/manager-home";
 
 export const metadata: Metadata = {
   title: "پنل نمایشی مدیر ساختمان",

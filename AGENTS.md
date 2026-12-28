@@ -23,6 +23,7 @@ These are persistent requirements from the project owner. Apply them to future w
 ### Audience and usability
 
 - The main users are building managers and people over 50. Prioritize readability, clear actions, and predictable behavior.
+- Use the owner's selected Estedad font throughout the site, including forms and offline pages. Keep the font files local; do not restore the temporary font comparison or switch families without a request.
 - Use Persian, right-to-left layouts, familiar wording, visible field labels, and clear money units. Show Persian calendar dates while sending API dates in the required Gregorian format.
 - Prefer at least 16px for main content and 14px for secondary text. Controls should have at least a 48px touch target, visible keyboard focus, and sufficient contrast.
 - Pair action icons with text. Do not rely on color alone to communicate status. Keep loading, empty, unavailable, and error states distinct.
@@ -40,6 +41,7 @@ These are persistent requirements from the project owner. Apply them to future w
 
 ### Code readability
 
+- Group components by feature and section using the folders documented in `docs/project-structure.md`. Keep section-specific components in their own folder and reusable dashboard components in `dashboard/shared`; preserve route URLs when organizing files.
 - Write code that a person can read easily: descriptive English names, small focused functions and components, explicit conditions, and straightforward data flow.
 - Avoid cryptic abbreviations, unnecessary indirection, clever one-liners, and mixing fetching, calculations, and large UI blocks in one function.
 - Put Tailwind utilities directly on the JSX element in the component that owns it. Do not create separate `*.styles.ts` dictionaries or global class-name lookup files. Small, descriptive variant maps or repeated class constants may live in the same component file when they improve readability. Do not reintroduce CSS Modules or static `style={...}` objects. Keep only the shared Tailwind setup and element defaults in `globals.css`.

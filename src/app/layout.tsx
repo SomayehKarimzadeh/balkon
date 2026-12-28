@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/vazirmatn";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { pwa } from "@/lib/pwa";
 import { QueryProvider } from "@/providers/query-provider";
+const estedad = localFont({
+  src: [
+    { path: "./fonts/Estedad-Medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/Estedad-Bold.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-estedad",
+  display: "swap",
+});
 export const metadata: Metadata = {
   metadataBase: site.url,
   title: { default: site.title, template: `%s | ${site.name}` },
@@ -22,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
+    <html lang="fa" dir="rtl" className={estedad.variable} data-scroll-behavior="smooth">
       <body>
         <a
           className="skip-link fixed [top:-100px] [right:20px] z-[20] [background:var(--brand-deep)] text-white py-3 px-5 rounded-[8px] [&:focus]:[top:12px]"

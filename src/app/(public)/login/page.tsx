@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import { restoreSession } from "@/services/server/contexts.service";
 import { routes } from "@/config/routes";
-import { ContextSelectionDialog } from "@/features/auth/context-selection-dialog";
+import { ContextSelectionDialog } from "@/features/auth/contexts/context-selection-dialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Layers3 } from "lucide-react";
 import Image from "next/image";
 import { brandAssets } from "@/lib/brand";
-import { LoginForm } from "@/features/auth/login-form";
-import { DemoLoginForm } from "@/features/auth/demo-login-form";
+import { LoginForm } from "@/features/auth/login/login-form";
+import { DemoLoginForm } from "@/features/auth/login/demo-login-form";
 export const metadata: Metadata = {
   title: "ورود به سامانه",
   description: "درخواست کد تأیید پیامکی برای ورود به سامانهٔ مدیریت ساختمان بالکن.",
@@ -78,7 +78,7 @@ export default async function LoginPage({
               <span />
               برای مدیران و همسایه‌ها
             </span>
-            <span className="[font-family:Arial,_sans-serif] text-[7px] tracking-[1.5px] text-[color:#bfd0e3] [direction:ltr] max-[1101px]:hidden">
+            <span className="font-sans text-[7px] tracking-[1.5px] text-[color:#bfd0e3] [direction:ltr] max-[1101px]:hidden">
               BALKON / WELCOME
             </span>
           </div>

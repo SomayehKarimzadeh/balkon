@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { compile } from "@tailwindcss/node";
 import { format, resolveConfig } from "prettier";
 
@@ -13,7 +13,7 @@ const document = `<!doctype html>
     <title>اتصال اینترنت | بالکن</title>
     <!-- TAILWIND -->
   </head>
-  <body class="m-0 grid min-h-svh place-items-center bg-[#fbf8f2] px-5 py-7 text-center leading-loose text-[#132b43] [font-family:Tahoma,Arial,sans-serif]">
+  <body class="m-0 grid min-h-svh place-items-center bg-[#fbf8f2] px-5 py-7 text-center leading-loose text-[#132b43] [font-family:Estedad,Tahoma,sans-serif]">
     <main class="w-full max-w-[440px] rounded-[20px] border border-[#e4e3de] bg-white px-[26px] py-9 max-[361px]:px-5 max-[361px]:py-7">
       <div class="mx-auto grid size-[76px] place-items-center rounded-[20px] bg-[#edf2f8] text-[#153d64]" aria-hidden="true">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -37,7 +37,9 @@ const compiler = await compile('@import "tailwindcss" source(none);', {
   base: process.cwd(),
   onDependency() {},
 });
-const css = compiler.build(candidates);
+const font = await readFile(new URL("../src/app/fonts/Estedad-Medium.ttf", import.meta.url));
+const embeddedFont = `@font-face { font-family: Estedad; src: url(data:font/ttf;base64,${font.toString("base64")}) format("truetype"); font-weight: 400 500; font-style: normal; font-display: swap; }`;
+const css = embeddedFont + compiler.build(candidates);
 await writeFile(
   "public/offline.html",
   await format(document.replace("<!-- TAILWIND -->", `<style>\n${css}\n</style>`), {

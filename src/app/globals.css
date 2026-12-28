@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Vazirmatn Variable", Tahoma, sans-serif;
+  --font-sans: var(--font-estedad), Tahoma, sans-serif;
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);

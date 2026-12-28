@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { getApiUrl, API_ENDPOINTS } from "@/config/api";
 import { fetchContexts, contextErrorResponse } from "@/services/server/contexts.service";
-import { panelAccess } from "@/features/dashboard/panel-access";
+import { panelAccess } from "@/features/dashboard/shell/panel-access";
 import { ApiError } from "@/services/api-error";
 
 function date(value: string) {

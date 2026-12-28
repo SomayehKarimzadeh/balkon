@@ -4,7 +4,7 @@ import {
   validateMobile,
   validateOtp,
   validatePassword,
-} from "@/features/auth/validation";
+} from "@/features/auth/shared/validation";
 import {
   isOtpSentResponse,
   type AuthSuccess,

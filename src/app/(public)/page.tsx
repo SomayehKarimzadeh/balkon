@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
-import { Hero } from "@/features/landing/hero";
-import { About } from "@/features/landing/about";
-import { DemoBanner } from "@/features/landing/demo-banner";
-import { Faq } from "@/features/landing/faq";
+import { Hero } from "@/features/landing/hero/hero";
+import { About } from "@/features/landing/about/about";
+import { DemoBanner } from "@/features/landing/demo/demo-banner";
+import { Faq } from "@/features/landing/faq/faq";
+import { BuildingInquiry } from "@/features/landing/inquiry/building-inquiry";
 import { redirect } from "next/navigation";
 import { restoreSession } from "@/services/server/contexts.service";
 import { routes } from "@/config/routes";
@@ -55,6 +56,7 @@ export default async function Home() {
       )}
       <Hero />
       <About />
+      <BuildingInquiry />
       <DemoBanner />
       <Faq />
     </main>

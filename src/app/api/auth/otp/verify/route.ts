@@ -4,7 +4,7 @@ import {
   normalizeMobile,
   validateMobile,
   validateOtp,
-} from "@/features/auth/validation";
+} from "@/features/auth/shared/validation";
 import { ApiError } from "@/services/api-error";
 import { verifyOtpWithBackend } from "@/services/server/auth.service";
 

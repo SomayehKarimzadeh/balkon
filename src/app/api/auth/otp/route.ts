@@ -1,4 +1,4 @@
-import { normalizeMobile, validateMobile } from "@/features/auth/validation";
+import { normalizeMobile, validateMobile } from "@/features/auth/shared/validation";
 import { ApiError } from "@/services/api-error";
 import { sendOtpToBackend } from "@/services/server/auth.service";
 

@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { RoleSelectionTrigger } from "@/features/auth/role-selection-trigger";
+import { RoleSelectionTrigger } from "@/features/auth/roles/role-selection-trigger";
 export function RolePreview() {
   return (
     <section

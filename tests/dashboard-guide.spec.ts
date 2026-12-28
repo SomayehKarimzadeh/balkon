@@ -18,7 +18,6 @@ async function enter(page: Page, scenario = "live") {
   await page.getByRole("radio").first().check();
   await page.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/app\/manager$/);
-  await page.getByText("آمار و جزئیات بیشتر ساختمان", { exact: false }).click();
   await page.getByText("جزئیات بدهکاران شارژ", { exact: true }).click();
   await page.getByText("جزئیات درخواست‌های باز", { exact: true }).click();
 }
@@ -27,7 +26,7 @@ test("real report fields preserve commitments, exact amounts and null visibility
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await enter(page);
-  const hero = page.getByRole("region", { name: "جزئیات مانده و تعهدات" });
+  const hero = page.getByRole("region", { name: "موجودی ساختمان", exact: true });
   await expect(hero).toContainText("۶۲٬۵۰۰٬۰۰۰");
   await expect(hero).toContainText("۲۰٬۰۰۰٬۰۰۰");
   await expect(hero).not.toContainText("۴۲٬۵۰۰٬۰۰۰");
@@ -35,15 +34,15 @@ test("real report fields preserve commitments, exact amounts and null visibility
   for (const title of [
     "موجودی ساختمان",
     "مطالبات از واحدها",
-    "شارژهای دوره",
-    "وضعیت واحدها",
+    "شارژهای این دوره",
+    "واحدهای ساختمان",
     "افراد ساختمان",
     "گردش پول در دوره",
   ]) {
     await expect(home.getByRole("heading", { name: title, exact: true }).last()).toBeVisible();
   }
   await expect(home.getByRole("region", { name: "مطالبات از واحدها" })).toContainText("۲۴٬۵۰۰٬۰۰۰");
-  await expect(home.getByRole("region", { name: "شارژهای دوره" })).toContainText("۳۶٬۰۰۰٬۰۰۰");
+  await expect(home.getByRole("region", { name: "شارژهای این دوره" })).toContainText("۳۶٬۰۰۰٬۰۰۰");
   await expect(home.getByRole("region", { name: "گردش پول در دوره" })).toContainText("−۵٬۵۰۰٬۰۰۰");
   await expect(home).not.toContainText("/api/v1");
   const homeDebtors = home.getByRole("region", { name: "بدهکاران واقعی شارژ" });
@@ -69,7 +68,9 @@ test("real report fields preserve commitments, exact amounts and null visibility
         fullPage: true,
       });
   }
-  await expect(page.getByText("واحدهای خالی قطعی").locator("..")).toContainText("۳");
+  await expect(
+    home.getByRole("region", { name: "واحدهای ساختمان" }).getByText("خالی قطعی").locator(".."),
+  ).toContainText("۳");
   const nav = page.getByRole("navigation", { name: "منوی پنل" });
   await nav.getByRole("button", { name: "امور مالی", exact: true }).click();
   const finance = page.getByRole("region", { name: "خلاصه مالی", exact: true });
