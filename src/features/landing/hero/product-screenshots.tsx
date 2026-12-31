@@ -37,9 +37,9 @@ function ScreenshotDialog({ screen, onClose }: { screen: Screen; onClose: () => 
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_24px)] max-w-[1320px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-brand shadow-2xl backdrop:bg-[#06192c]/70 backdrop:backdrop-blur-sm"
+      className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_24px)] max-w-[1320px] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-link shadow-2xl backdrop:bg-[#06192c]/70 backdrop:backdrop-blur-sm"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2">
         <p className="text-sm font-semibold">
           محیط {screen === "desktop" ? "رایانه" : "موبایل"} بالکن · اطلاعات نمونه
         </p>
@@ -47,7 +47,7 @@ function ScreenshotDialog({ screen, onClose }: { screen: Screen; onClose: () => 
           type="button"
           onClick={onClose}
           aria-label="بستن تصویر"
-          className="grid size-12 shrink-0 place-items-center rounded-xl hover:bg-slate-100"
+          className="grid size-12 shrink-0 place-items-center rounded-xl hover:bg-soft"
         >
           <X size={22} aria-hidden="true" />
         </button>
@@ -68,13 +68,13 @@ export function ProductScreenshots() {
   const [preview, setPreview] = useState<Screen | null>(null);
   return (
     <div id="product-preview" className="min-w-0 scroll-mt-6">
-      <div className="overflow-hidden rounded-2xl border border-[#d6dfeb] bg-white shadow-[0_16px_50px_#0c294414]">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#f7f9fc] px-4 py-3">
-          <span className="flex items-center gap-2 text-sm font-semibold text-[#16334e]">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_16px_50px_#0c294414]">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-soft px-4 py-3">
+          <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             <span className="size-2 rounded-full bg-[#1a8b76]" />
             نگاهی به محیط بالکن
           </span>
-          <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-500">
+          <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-muted">
             اطلاعات نمونه
           </span>
         </div>
@@ -82,7 +82,7 @@ export function ProductScreenshots() {
           type="button"
           aria-label="بزرگ‌نمایی تصویر پنل بالکن"
           onClick={() => setPreview(window.innerWidth < 640 ? "mobile" : "desktop")}
-          className="group relative block w-full bg-[#eef2f7] p-2 text-brand sm:p-0"
+          className="group relative block w-full bg-soft p-2 text-link sm:p-0"
         >
           <picture>
             <source media="(max-width: 639px)" srcSet={screenshots.mobile.src} />
@@ -94,19 +94,19 @@ export function ProductScreenshots() {
               className="h-[420px] w-full object-contain sm:h-auto"
             />
           </picture>
-          <span className="absolute bottom-3 left-3 inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 text-sm font-semibold shadow-sm transition group-hover:bg-white">
+          <span className="absolute bottom-3 left-3 inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface/95 px-3 text-sm font-semibold shadow-sm transition group-hover:bg-surface">
             <Maximize2 size={16} aria-hidden="true" />
             بزرگ‌نمایی
           </span>
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p>تصویر پنل فعلی، با اطلاعات یک ساختمان نمونه</p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setPreview("desktop")}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-2 font-semibold text-brand hover:bg-white"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-2 font-semibold text-link hover:bg-surface"
           >
             <Monitor size={17} aria-hidden="true" />
             رایانه
@@ -114,7 +114,7 @@ export function ProductScreenshots() {
           <button
             type="button"
             onClick={() => setPreview("mobile")}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-2 font-semibold text-brand hover:bg-white"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl px-2 font-semibold text-link hover:bg-surface"
           >
             <Smartphone size={17} aria-hidden="true" />
             موبایل

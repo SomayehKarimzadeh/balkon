@@ -58,8 +58,8 @@ export function ResidentHome() {
               <ArrowLeft size={17} aria-hidden="true" />
             </Link>
           </div>
-          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px] mt-[14px]">
-            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+          <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px] mt-[14px]">
+            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
               <div>
                 <strong>آخرین شارژ</strong>
                 <small>{resident.charge}</small>
@@ -73,7 +73,7 @@ export function ResidentHome() {
               <Link
                 key={item.title}
                 href={`${routes.dashboard("resident", item.section)}${item.hash ? `#${item.hash}` : ""}`}
-                className="flex items-center gap-[11px] py-[18px] px-[15px] bg-white [border:1px_solid_var(--border)] rounded-[11px] [&_strong]:text-[12px] [&_strong]:block [&_strong]:text-brand [&_small]:text-[10px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:var(--secondary)] max-[768px]:py-[15px] max-[768px]:px-3 max-[768px]:gap-[9px] max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[18px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[360px]:flex-col max-[360px]:items-start"
+                className="flex items-center gap-[11px] py-[18px] px-[15px] bg-surface [border:1px_solid_var(--border)] rounded-[11px] [&_strong]:text-[12px] [&_strong]:block [&_strong]:text-link [&_small]:text-[10px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:var(--secondary)] max-[768px]:py-[15px] max-[768px]:px-3 max-[768px]:gap-[9px] max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[18px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[360px]:flex-col max-[360px]:items-start"
               >
                 <IconTile icon={item.icon} />
                 <span>
@@ -89,12 +89,12 @@ export function ResidentHome() {
             title="آخرین درخواست من"
             action={<MoreLink href={routes.dashboard("resident", "tickets")}>پیگیری</MoreLink>}
           />
-          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+          <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             {myTickets.slice(0, 2).map((ticket) => (
               <Link
                 key={ticket.id}
                 href={`${routes.dashboard("resident", "tickets")}#ticket-${ticket.id}`}
-                className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
+                className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
               >
                 <div>
                   <strong>{ticket.title}</strong>
@@ -110,7 +110,7 @@ export function ResidentHome() {
           <Panel title="خبرهای ساختمان">
             {notices.map((notice) => (
               <div
-                className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
+                className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
                 key={notice.title}
               >
                 <div>

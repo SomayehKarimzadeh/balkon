@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, Building2, Settings2, UserRound } from "lucide-react";
+import { Bell, Building2, Globe2, Settings2, UserRound } from "lucide-react";
 import { LogoutButton } from "@/features/auth/logout/logout-dialog";
 import { routes, type DashboardRole } from "@/config/routes";
 import { InstallApp } from "@/features/pwa/install-app";
@@ -21,10 +21,16 @@ export function MoreScreen({ role }: { role: DashboardRole }) {
   return (
     <>
       <PageHeading title="بیشتر" subtitle="حساب کاربری و تنظیمات" />
+      <Link
+        href={routes.home}
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-base font-semibold text-link hover:bg-soft focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand"
+      >
+        <Globe2 size={20} aria-hidden="true" /> مشاهده سایت
+      </Link>
       <div className="[&_>_*]:min-w-0 grid grid-cols-[1.2fr_1fr] gap-5 [align-items:start] max-[1024px]:grid-cols-[1fr]">
         <div className="[&_>_*]:min-w-0 grid gap-[17px]">
-          <div className="flex items-center gap-[15px] bg-white [border:1px_solid_var(--border)] rounded-[14px] p-[23px] [&_.ui-workspace-avatar]:w-[56px] [&_.ui-workspace-avatar]:h-[56px] [&_.ui-workspace-avatar]:text-[17px] [&_h2]:text-[17px] [&_h2]:font-bold [&_p]:text-[color:var(--secondary)] [&_p]:text-[11px] [&_.ui-workspace-pill]:ms-auto max-[768px]:p-[18px]">
-            <span className="ui-workspace-avatar w-[39px] h-[39px] rounded-[50%] [background:#eaf0f7] text-brand grid place-items-center text-[11px] [font-weight:650] shrink-0">
+          <div className="flex items-center gap-[15px] bg-surface [border:1px_solid_var(--border)] rounded-[14px] p-[23px] [&_.ui-workspace-avatar]:w-[56px] [&_.ui-workspace-avatar]:h-[56px] [&_.ui-workspace-avatar]:text-[17px] [&_h2]:text-[17px] [&_h2]:font-bold [&_p]:text-[color:var(--secondary)] [&_p]:text-[11px] [&_.ui-workspace-pill]:ms-auto max-[768px]:p-[18px]">
+            <span className="ui-workspace-avatar w-[39px] h-[39px] rounded-[50%] [background:var(--surface-soft)] text-link grid place-items-center text-[11px] [font-weight:650] shrink-0">
               {manager ? "ع ک" : resident.initials}
             </span>
             <div>
@@ -33,23 +39,23 @@ export function MoreScreen({ role }: { role: DashboardRole }) {
             </div>
             <Pill tone="green">فعال</Pill>
           </div>
-          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+          <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             <Disclosure title="پروفایل من" description="مشخصات حساب کاربری" icon={UserRound}>
               <Link
                 href={routes.profile}
-                className="inline-flex items-center gap-[3px] whitespace-nowrap text-[color:#53779e]! text-[9px]"
+                className="inline-flex items-center gap-[3px] whitespace-nowrap text-muted! text-[9px]"
               >
                 مشاهده پروفایل حساب کاربری
               </Link>
               <p>مشاهده مشخصات واقعی حساب پس از ورود به سامانه</p>
             </Disclosure>
-            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
               <div>
                 <strong>تغییر ساختمان و نقش</strong>
                 <p>مدیر، مالک یا مستأجر ساختمان الماس</p>
               </div>
               <button
-                className="min-h-[41px] rounded-[9px] py-[9px] px-4 inline-flex items-center justify-center gap-[7px] [font:inherit] text-[11px] [font-weight:550] cursor-pointer text-brand! [border:1px_solid_var(--border)] bg-white [&:hover]:[background:var(--brand-soft)] [&:disabled]:opacity-[0.45] [&:disabled]:cursor-not-allowed"
+                className="min-h-[41px] rounded-[9px] py-[9px] px-4 inline-flex items-center justify-center gap-[7px] [font:inherit] text-[11px] [font-weight:550] cursor-pointer text-link! [border:1px_solid_var(--border)] bg-surface [&:hover]:[background:var(--brand-soft)] [&:disabled]:opacity-[0.45] [&:disabled]:cursor-not-allowed"
                 onClick={focusContext}
               >
                 انتخاب
@@ -66,7 +72,7 @@ export function MoreScreen({ role }: { role: DashboardRole }) {
               description="تنظیمات نمایش و اعلان‌ها"
               icon={Settings2}
             >
-              <label className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+              <label className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                 <span>اعلان‌های داخل برنامه (نمایشی)</span>
                 <input
                   type="checkbox"
@@ -83,7 +89,7 @@ export function MoreScreen({ role }: { role: DashboardRole }) {
         </div>
         <div>
           <SectionHeading title="همیشه در دسترس" />
-          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+          <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             <Disclosure
               title="نصب بالکن روی دستگاه"
               description="دسترسی سریع‌تر مانند یک اپلیکیشن"
@@ -92,14 +98,14 @@ export function MoreScreen({ role }: { role: DashboardRole }) {
               <p>بالکن را روی صفحهٔ اصلی دستگاه خود نصب کنید.</p>
               <InstallApp />
             </Disclosure>
-            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
               <div>
                 <strong>دربارهٔ این نسخه</strong>
                 <p>پیش‌نمایش رابط بالکن · اطلاعات نمونه</p>
               </div>
               <Pill tone="gold">نسخه ۰٫۱</Pill>
             </div>
-            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+            <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
               <LogoutButton hasSession={hasSession} />
             </div>
           </div>

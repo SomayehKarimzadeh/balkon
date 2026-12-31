@@ -15,10 +15,10 @@ import {
 import { displayDate } from "@/lib/display-date";
 import { certainVacant, validCount } from "@/lib/dashboard-metrics";
 const metricTones = {
-  blue: "bg-blue-50 text-blue-700 ring-blue-100",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-  violet: "bg-violet-50 text-violet-700 ring-violet-100",
-  amber: "bg-amber-50 text-amber-700 ring-amber-100",
+  blue: "bg-info-soft text-link ring-blue-100",
+  green: "bg-success-soft text-success ring-emerald-100",
+  violet: "bg-violet-soft text-violet ring-violet-100",
+  amber: "bg-warning-soft text-warning ring-amber-100",
 };
 type MetricTone = keyof typeof metricTones;
 async function loadOverview(): Promise<{
@@ -76,11 +76,11 @@ export async function BuildingOverview() {
         className={
           compact
             ? "flex min-w-0 flex-col gap-2"
-            : "flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_#142c4405] sm:p-5"
+            : "flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_2px_8px_#142c4405] sm:p-5"
         }
         data-tone={tone}
       >
-        <dt className="flex min-w-0 items-center gap-2 text-sm! leading-6! text-slate-600">
+        <dt className="flex min-w-0 items-center gap-2 text-sm! leading-6! text-muted">
           {!compact && (
             <span
               className={`grid size-9 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${metricTones[tone]}`}
@@ -90,7 +90,7 @@ export async function BuildingOverview() {
           )}
           {label}
         </dt>
-        <dd className="m-0 text-3xl font-extrabold leading-tight tabular-nums text-[#16334e]">
+        <dd className="m-0 text-3xl font-extrabold leading-tight tabular-nums text-ink">
           <bdi>{text}</bdi>
         </dd>
       </div>
@@ -103,10 +103,10 @@ export async function BuildingOverview() {
     if (!available.length) return null;
     return (
       <div
-        className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_#142c4405] sm:p-5"
+        className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-[0_2px_8px_#142c4405] sm:p-5"
         data-tone={tone}
       >
-        <dt className="flex items-center gap-2 text-base font-semibold text-[#16334e]">
+        <dt className="flex items-center gap-2 text-base font-semibold text-ink">
           <span
             className={`grid size-9 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${metricTones[tone]}`}
           >
@@ -114,8 +114,8 @@ export async function BuildingOverview() {
           </span>
           {label}
         </dt>
-        <dd className="mt-4 border-t border-slate-100 pt-4">
-          <dl className="grid grid-cols-2 gap-3 [&_>_div_>_dt]:flex-1 [&_>_div_+_div]:border-s [&_>_div_+_div]:border-slate-100 [&_>_div_+_div]:ps-4">
+        <dd className="mt-4 border-t border-line pt-4">
+          <dl className="grid grid-cols-2 gap-3 [&_>_div_>_dt]:flex-1 [&_>_div_+_div]:border-s [&_>_div_+_div]:border-line [&_>_div_+_div]:ps-4">
             {available.map(([title, value]) => metric(title, value, false, true))}
           </dl>
         </dd>
@@ -123,13 +123,13 @@ export async function BuildingOverview() {
     );
   }
   return (
-    <section aria-label="آمار ساختمان" dir="rtl" className="space-y-4 text-right text-brand">
+    <section aria-label="آمار ساختمان" dir="rtl" className="space-y-4 text-right text-link">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-bold">آمار ساختمان</h2>
-          <p className="mt-1 text-sm text-slate-500">نمای کلی واحدها، ساکنان و وضعیت سکونت</p>
+          <p className="mt-1 text-sm text-muted">نمای کلی واحدها، ساکنان و وضعیت سکونت</p>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-muted">
           {data.asOfDate && (
             <span>
               تا تاریخ <time dateTime={data.asOfDate}>{displayDate(data.asOfDate)}</time>
@@ -180,7 +180,7 @@ export async function BuildingOverview() {
           ["نیازمند بررسی", building.needsReviewUnitsCount],
         ])}
       </dl>
-      <p className="flex items-start gap-2 rounded-xl bg-slate-200/40 px-3 py-3 text-sm text-slate-600 [&_svg]:mt-1 [&_svg]:shrink-0">
+      <p className="flex items-start gap-2 rounded-xl bg-soft/40 px-3 py-3 text-sm text-muted [&_svg]:mt-1 [&_svg]:shrink-0">
         <Info size={14} aria-hidden="true" />
         <span>
           افرادی که هم مالک و هم مستأجرند، در جمع افراد یکتا یک‌بار شمرده می‌شوند. اعضای خانواده

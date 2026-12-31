@@ -7,7 +7,7 @@ const variantClasses = {
   primary:
     "action-link--primary text-[color:var(--on-brand)] [background:var(--brand)] [box-shadow:0_5px_12px_#123b631a] [&:hover]:[background:var(--brand-hover)] [&:hover]:[box-shadow:0_6px_16px_#123b6326]",
   secondary:
-    "action-link--secondary text-ink bg-white [border-color:var(--line)] [&:hover]:[background:#f4f6f9]",
+    "action-link--secondary text-ink bg-surface [border-color:var(--line)] [&:hover]:[background:var(--surface-soft)]",
   light:
     "action-link--light [background:var(--accent-soft)] text-[color:var(--on-accent-soft)] [&:hover]:[background:var(--accent-hover)]",
 };

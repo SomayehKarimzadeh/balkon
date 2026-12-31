@@ -23,7 +23,7 @@ export function PwaRuntime() {
   if (online) return null;
   return (
     <div
-      className="flex justify-center items-center gap-[9px] py-[11px] px-5 [background:#fff9ec] [border-bottom:1px_solid_#eadbb8] text-[color:#75591f] text-[12px] leading-[1.9] [&_svg]:shrink-0 max-[521px]:justify-start max-[521px]:text-[11px] max-[521px]:px-[18px]"
+      className="flex justify-center items-center gap-[9px] py-[11px] px-5 [background:var(--surface-soft)] [border-bottom:1px_solid_var(--line)] text-warning text-[12px] leading-[1.9] [&_svg]:shrink-0 max-[521px]:justify-start max-[521px]:text-[11px] max-[521px]:px-[18px]"
       role="status"
     >
       <WifiOff size={17} aria-hidden="true" />

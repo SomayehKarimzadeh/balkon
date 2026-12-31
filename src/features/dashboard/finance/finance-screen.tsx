@@ -25,7 +25,7 @@ function FinancialDraft({ kind }: { kind: "expense" | "income" | "charge" | "rec
   }
   return (
     <form
-      className="grid gap-[15px] [&_label]:grid [&_label]:gap-[7px] [&_label]:text-[11px] [&_label]:text-[color:#5b6d82] [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:[border:1px_solid_#dfe6ef] [&_input:not([type=checkbox])]:rounded-[8px] [&_input:not([type=checkbox])]:py-[10px] [&_input:not([type=checkbox])]:px-3 [&_input:not([type=checkbox])]:[font:inherit] [&_input:not([type=checkbox])]:text-[12px] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:text-ink [&_input:not([type=checkbox])]:min-h-[43px] [&_select]:w-full [&_select]:[border:1px_solid_#dfe6ef] [&_select]:rounded-[8px] [&_select]:py-[10px] [&_select]:px-3 [&_select]:[font:inherit] [&_select]:text-[12px] [&_select]:bg-white [&_select]:text-ink [&_select]:min-h-[43px] [&_textarea]:w-full [&_textarea]:[border:1px_solid_#dfe6ef] [&_textarea]:rounded-[8px] [&_textarea]:py-[10px] [&_textarea]:px-3 [&_textarea]:[font:inherit] [&_textarea]:text-[12px] [&_textarea]:bg-white [&_textarea]:text-ink [&_textarea]:min-h-[100px] [&_textarea]:[resize:vertical] [&_input:focus]:[outline:2px_solid_#577aa938] [&_input:focus]:[border-color:#9cb2ce] [&_select:focus]:[outline:2px_solid_#577aa938] [&_select:focus]:[border-color:#9cb2ce] [&_textarea:focus]:[outline:2px_solid_#577aa938] [&_textarea:focus]:[border-color:#9cb2ce]"
+      className="grid gap-[15px] [&_label]:grid [&_label]:gap-[7px] [&_label]:text-[11px] [&_label]:text-muted [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:[border:1px_solid_var(--line)] [&_input:not([type=checkbox])]:rounded-[8px] [&_input:not([type=checkbox])]:py-[10px] [&_input:not([type=checkbox])]:px-3 [&_input:not([type=checkbox])]:[font:inherit] [&_input:not([type=checkbox])]:text-[12px] [&_input:not([type=checkbox])]:bg-surface [&_input:not([type=checkbox])]:text-ink [&_input:not([type=checkbox])]:min-h-[43px] [&_select]:w-full [&_select]:[border:1px_solid_var(--line)] [&_select]:rounded-[8px] [&_select]:py-[10px] [&_select]:px-3 [&_select]:[font:inherit] [&_select]:text-[12px] [&_select]:bg-surface [&_select]:text-ink [&_select]:min-h-[43px] [&_textarea]:w-full [&_textarea]:[border:1px_solid_var(--line)] [&_textarea]:rounded-[8px] [&_textarea]:py-[10px] [&_textarea]:px-3 [&_textarea]:[font:inherit] [&_textarea]:text-[12px] [&_textarea]:bg-surface [&_textarea]:text-ink [&_textarea]:min-h-[100px] [&_textarea]:[resize:vertical] [&_input:focus]:[outline:2px_solid_#577aa938] [&_input:focus]:[border-color:#9cb2ce] [&_select:focus]:[outline:2px_solid_#577aa938] [&_select:focus]:[border-color:#9cb2ce] [&_textarea:focus]:[outline:2px_solid_#577aa938] [&_textarea:focus]:[border-color:#9cb2ce]"
       onSubmit={submit}
     >
       <div className="grid grid-cols-[1fr_1fr] gap-[13px] max-[768px]:grid-cols-[1fr]">
@@ -74,11 +74,11 @@ function FinancialDraft({ kind }: { kind: "expense" | "income" | "charge" | "rec
           </select>
         </label>
       )}
-      <p className="mt-3 text-[9px] text-[color:#929dac] leading-[1.9]">
+      <p className="mt-3 text-[9px] text-muted leading-[1.9]">
         این فرم فقط پیش‌نمایش رابط است؛ محاسبه، ثبت سند و جابه‌جایی پول انجام نمی‌شود.
       </p>
       <button
-        className="min-h-[41px] rounded-[9px] py-[9px] px-4 inline-flex items-center justify-center gap-[7px] [font:inherit] text-[11px] [font-weight:550] cursor-pointer text-brand! [border:1px_solid_var(--border)] bg-white [&:hover]:[background:var(--brand-soft)] [&:disabled]:opacity-[0.45] [&:disabled]:cursor-not-allowed"
+        className="min-h-[41px] rounded-[9px] py-[9px] px-4 inline-flex items-center justify-center gap-[7px] [font:inherit] text-[11px] [font-weight:550] cursor-pointer text-link! [border:1px_solid_var(--border)] bg-surface [&:hover]:[background:var(--brand-soft)] [&:disabled]:opacity-[0.45] [&:disabled]:cursor-not-allowed"
         type="submit"
       >
         پیش‌نمایش سند
@@ -86,7 +86,7 @@ function FinancialDraft({ kind }: { kind: "expense" | "income" | "charge" | "rec
       {status && (
         <p
           role="status"
-          className="text-[11px] py-[10px] px-3 rounded-[8px] [background:#edf5f0] text-[color:#408064]"
+          className="text-[11px] py-[10px] px-3 rounded-[8px] [background:var(--surface-soft)] text-success"
         >
           {status}
           {amount &&
@@ -114,18 +114,18 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
           {manager ? (
             <>
               <Panel title="موجودی حساب‌های ساختمان" icon={Wallet}>
-                <div className="text-brand text-[28px] [font-weight:750] pt-5 [&_small]:text-[11px] [&_small]:text-[color:var(--secondary)] [&_small]:font-normal [&_small]:ms-[7px]">
+                <div className="text-link text-[28px] [font-weight:750] pt-5 [&_small]:text-[11px] [&_small]:text-[color:var(--secondary)] [&_small]:font-normal [&_small]:ms-[7px]">
                   {formatNumber(building.balance)}
                   <small>تومان</small>
                 </div>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <div>
                     <strong>حساب بانک</strong>
                     <small>فعال · ماندهٔ دفتری نمونه</small>
                   </div>
                   <strong>{formatNumber(building.bank)}</strong>
                 </div>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <div>
                     <strong>صندوق ساختمان</strong>
                     <small>فعال · ماندهٔ دفتری نمونه</small>
@@ -133,8 +133,8 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
                   <strong>{formatNumber(building.cash)}</strong>
                 </div>
               </Panel>
-              <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+              <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <div>
                     <strong>مطالبات واحدها</strong>
                     <small>۳ واحد بدهکار</small>
@@ -143,7 +143,7 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
                     {formatNumber(debtors.reduce((sum, item) => sum + item.amount, 0))} تومان
                   </strong>
                 </div>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <strong>هزینه‌های پرداخت‌نشده</strong>
                   <strong>۳٬۰۰۰٬۰۰۰ تومان</strong>
                 </div>
@@ -164,19 +164,19 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
                 </div>
               </div>
               <Panel title="خلاصه حساب من">
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <strong>واحد فعال</strong>
                   <span>واحد {formatNumber(resident.unit)}</span>
                 </div>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <strong>آخرین شارژ</strong>
                   <span>{resident.charge}</span>
                 </div>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <strong>وضعیت</strong>
                   <Pill tone="gold">پرداخت نشده</Pill>
                 </div>
-                <p className="mt-3 text-[9px] text-[color:#929dac] leading-[1.9]">
+                <p className="mt-3 text-[9px] text-muted leading-[1.9]">
                   پرداخت آنلاین در این نسخه فعال نیست.
                 </p>
               </Panel>
@@ -185,7 +185,7 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
         </div>
         <div>
           <SectionHeading title={manager ? "عملیات مالی" : "حساب شخصی من"} />
-          <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+          <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
             {manager ? (
               <>
                 <Disclosure
@@ -263,7 +263,7 @@ export function FinanceScreen({ role }: { role: DashboardRole }) {
                     <li>مانده افتتاحیه و شفافیت مالی</li>
                   </ul>
                 </Disclosure>
-                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
+                <div className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]">
                   <strong>جریمه‌ها</strong>
                   <Pill tone="muted">غیرفعال</Pill>
                 </div>

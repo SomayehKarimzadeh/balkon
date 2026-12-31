@@ -30,29 +30,29 @@ function DebtorCards({ debtors }: { debtors: DebtorUnit[] }) {
       {debtors.map((debtor, index) => (
         <li
           key={index}
-          className={`min-w-0 rounded-2xl border p-4 ${index === 0 ? "border-amber-200 bg-amber-50/40" : "border-slate-200 bg-white"}`}
+          className={`min-w-0 rounded-2xl border p-4 ${index === 0 ? "border-line bg-warning-soft/40" : "border-line bg-surface"}`}
         >
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white font-bold">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface font-bold">
               {(index + 1).toLocaleString("fa-IR")}
             </span>
             <h3 className="font-bold">{unitLabel(debtor)}</h3>
           </div>
           <dl className="space-y-3">
             <div>
-              <dt className="text-base text-slate-600">مانده شارژ</dt>
+              <dt className="text-base text-muted">مانده شارژ</dt>
               <dd className="mt-1 text-2xl font-extrabold tabular-nums [overflow-wrap:anywhere]">
                 <bdi>{amountText(debtor.debtAmount)}</bdi>{" "}
                 <span className="text-sm font-normal">ریال</span>
               </dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200/80 pt-3">
+            <div className="flex flex-wrap justify-between gap-2 border-t border-line/80 pt-3">
               <dt>از این مبلغ معوق</dt>
               <dd
                 className={
                   integerAmount(debtor.overdueAmount) === BigInt(0)
                     ? "font-semibold"
-                    : "font-semibold text-rose-800"
+                    : "font-semibold text-danger"
                 }
               >
                 <bdi>{amountText(debtor.overdueAmount)}</bdi> ریال
@@ -71,7 +71,7 @@ function DebtorCards({ debtors }: { debtors: DebtorUnit[] }) {
 
 function DebtorTable({ debtors }: { debtors: DebtorUnit[] }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-slate-200 lg:block">
+    <div className="hidden overflow-hidden rounded-xl border border-line lg:block">
       <table className="w-full table-fixed whitespace-normal text-start text-base">
         <caption className="sr-only">سه واحد با بیشترین مانده شارژ؛ مبالغ به ریال</caption>
         <colgroup>
@@ -81,14 +81,14 @@ function DebtorTable({ debtors }: { debtors: DebtorUnit[] }) {
           <col className="w-[28%]" />
           <col className="w-[14%]" />
         </colgroup>
-        <thead className="bg-slate-50">
+        <thead className="bg-soft">
           <tr>
             {["رتبه", "بلوک و واحد", "مانده شارژ", "از این مبلغ معوق", "بدهی‌های باز"].map(
               (label) => (
                 <th
                   key={label}
                   scope="col"
-                  className="px-3 py-4 text-start text-sm font-semibold text-slate-600"
+                  className="px-3 py-4 text-start text-sm font-semibold text-muted"
                 >
                   {label}
                 </th>
@@ -98,21 +98,21 @@ function DebtorTable({ debtors }: { debtors: DebtorUnit[] }) {
         </thead>
         <tbody>
           {debtors.map((debtor, index) => (
-            <tr key={index} className={index === 0 ? "bg-amber-50/50" : ""}>
-              <td className="border-slate-100 px-3 py-5">{(index + 1).toLocaleString("fa-IR")}</td>
+            <tr key={index} className={index === 0 ? "bg-warning-soft/50" : ""}>
+              <td className="border-line px-3 py-5">{(index + 1).toLocaleString("fa-IR")}</td>
               <th
                 scope="row"
-                className="border-slate-100 px-3 py-5 text-start font-semibold [overflow-wrap:anywhere]"
+                className="border-line px-3 py-5 text-start font-semibold [overflow-wrap:anywhere]"
               >
                 {unitLabel(debtor)}
               </th>
-              <td className="border-slate-100 px-3 py-5 font-bold tabular-nums [overflow-wrap:anywhere]">
+              <td className="border-line px-3 py-5 font-bold tabular-nums [overflow-wrap:anywhere]">
                 <bdi>{amountText(debtor.debtAmount)}</bdi>
               </td>
-              <td className="border-slate-100 px-3 py-5 tabular-nums [overflow-wrap:anywhere]">
+              <td className="border-line px-3 py-5 tabular-nums [overflow-wrap:anywhere]">
                 <bdi>{amountText(debtor.overdueAmount)}</bdi>
               </td>
-              <td className="border-slate-100 px-3 py-5">{countText(debtor.unpaidDueCount)}</td>
+              <td className="border-line px-3 py-5">{countText(debtor.unpaidDueCount)}</td>
             </tr>
           ))}
         </tbody>
@@ -144,11 +144,11 @@ export function TopChargeDebtors({
           <BadgeDollarSign size={23} aria-hidden="true" />
           بیشترین بدهی شارژ
         </h2>
-        <span className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+        <span className="rounded-lg bg-soft px-3 py-2 text-sm text-muted">
           مبالغ به ریال{report.data?.asOfDate ? ` · تا ${displayDate(report.data.asOfDate)}` : ""}
         </span>
       </div>
-      <p className="mb-5 text-sm leading-7 text-slate-600">
+      <p className="mb-5 text-sm leading-7 text-muted">
         تا سه واحد با بیشترین مانده شارژ. مبلغ معوق، بخشی از همین بدهی است و به آن اضافه نمی‌شود.
       </p>
       {report.isPending ? (
@@ -159,16 +159,14 @@ export function TopChargeDebtors({
         report.data && (
           <>
             {debtors.length === 0 ? (
-              <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">
-                بدهی شارژ ثبت نشده است.
-              </p>
+              <p className="rounded-xl bg-success-soft p-4 text-success">بدهی شارژ ثبت نشده است.</p>
             ) : (
               <>
                 <DebtorCards debtors={debtors} />
                 <DebtorTable debtors={debtors} />
               </>
             )}
-            <footer className="mt-4 flex flex-wrap gap-3 text-sm leading-7 text-slate-600">
+            <footer className="mt-4 flex flex-wrap gap-3 text-sm leading-7 text-muted">
               {validCount(totalDebtors) && (
                 <span>
                   نمایش {countText(debtors.length)} واحد از {countText(totalDebtors)} واحد بدهکار

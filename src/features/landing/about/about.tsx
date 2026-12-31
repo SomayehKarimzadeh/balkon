@@ -43,14 +43,14 @@ export function About() {
         <div className="feature-grid grid grid-cols-[repeat(3,_1fr)] gap-5 max-[801px]:gap-3 max-[521px]:grid-cols-[1fr] max-[521px]:gap-[14px]">
           {cards.map(({ number, icon: Icon, title, text }) => (
             <article
-              className="feature-card [border:1px_solid_var(--line)] rounded-[12px] [padding:26px_26px_20px] bg-white [&:nth-child(2)_.feature-icon]:text-[color:var(--accent-strong)] [&:nth-child(2)_.feature-icon]:[background:var(--accent-soft)] [&_h3]:text-[18px] [&_h3]:[font-weight:650] [&_p]:text-muted [&_p]:text-[12px] [&_p]:leading-[2.1] [&_p]:mt-3 [&_p]:min-h-[51px] max-[1101px]:[padding:23px_20px_17px] max-[801px]:[padding:20px_15px_15px] max-[801px]:[&_h3]:text-[15px] max-[801px]:[&_p]:text-[11px] max-[801px]:[&_p]:min-h-[70px] max-[521px]:p-[22px] max-[521px]:[&_h3]:text-[18px] max-[521px]:[&_p]:min-h-[0] max-[521px]:[&_p]:text-[12px] max-[521px]:[&_p]:mt-2"
+              className="feature-card [border:1px_solid_var(--line)] rounded-[12px] [padding:26px_26px_20px] bg-surface [&:nth-child(2)_.feature-icon]:text-[color:var(--accent-strong)] [&:nth-child(2)_.feature-icon]:[background:var(--accent-soft)] [&_h3]:text-[18px] [&_h3]:[font-weight:650] [&_p]:text-muted [&_p]:text-[12px] [&_p]:leading-[2.1] [&_p]:mt-3 [&_p]:min-h-[51px] max-[1101px]:[padding:23px_20px_17px] max-[801px]:[padding:20px_15px_15px] max-[801px]:[&_h3]:text-[15px] max-[801px]:[&_p]:text-[11px] max-[801px]:[&_p]:min-h-[70px] max-[521px]:p-[22px] max-[521px]:[&_h3]:text-[18px] max-[521px]:[&_p]:min-h-[0] max-[521px]:[&_p]:text-[12px] max-[521px]:[&_p]:mt-2"
               key={number}
             >
               <div className="feature-top flex items-center justify-between mb-[23px] max-[521px]:mb-[17px]">
                 <span className="feature-icon w-[49px] h-[49px] grid place-items-center [background:var(--brand-soft)] text-[color:var(--brand-strong)] rounded-[12px]">
                   <Icon size={25} strokeWidth={1.5} aria-hidden="true" />
                 </span>
-                <span className="feature-number text-[13px] text-[color:#8190a3]">{number}</span>
+                <span className="feature-number text-[13px] text-muted">{number}</span>
               </div>
               <h3>{title}</h3>
               <p>{text}</p>

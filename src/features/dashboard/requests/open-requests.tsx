@@ -29,7 +29,7 @@ function ageLabel(request: OpenRequest, checkedAt?: string) {
 
 function RequestStatus({ request }: { request: OpenRequest }) {
   return (
-    <span className="inline-flex rounded-lg bg-blue-50 px-3 py-1 text-sm font-medium text-blue-900">
+    <span className="inline-flex rounded-lg bg-info-soft px-3 py-1 text-sm font-medium text-link">
       {request.status === "new" ? "جدید" : "در حال رسیدگی"}
     </span>
   );
@@ -40,7 +40,7 @@ function RequestPriority({ request }: { request: OpenRequest }) {
   const isHighPriority = request.priority === "high";
   return (
     <span
-      className={`inline-flex rounded-lg px-3 py-1 text-sm font-medium ${isHighPriority ? "bg-rose-50 text-rose-900" : "bg-slate-100 text-slate-700"}`}
+      className={`inline-flex rounded-lg px-3 py-1 text-sm font-medium ${isHighPriority ? "bg-danger-soft text-danger" : "bg-soft text-ink"}`}
     >
       {isHighPriority ? "اولویت بالا" : "اولویت عادی"}
     </span>
@@ -51,7 +51,7 @@ function RequestCards({ requests, checkedAt }: { requests: OpenRequest[]; checke
   return (
     <ul className="grid list-none gap-3 p-0 lg:hidden">
       {requests.map((request) => (
-        <li key={request.id} className="min-w-0 rounded-2xl border border-slate-200 p-4">
+        <li key={request.id} className="min-w-0 rounded-2xl border border-line p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <RequestStatus request={request} />
             <RequestPriority request={request} />
@@ -60,11 +60,11 @@ function RequestCards({ requests, checkedAt }: { requests: OpenRequest[]; checke
             {request.title}
           </h3>
           {request.category?.name && (
-            <p className="mt-1 text-sm text-slate-600">دسته‌بندی: {request.category.name}</p>
+            <p className="mt-1 text-sm text-muted">دسته‌بندی: {request.category.name}</p>
           )}
-          <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+          <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="flex items-center gap-2 text-slate-600">
+              <dt className="flex items-center gap-2 text-muted">
                 <CalendarClock size={17} aria-hidden="true" />
                 تاریخ ثبت
               </dt>
@@ -73,7 +73,7 @@ function RequestCards({ requests, checkedAt }: { requests: OpenRequest[]; checke
               </dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <dt className="flex items-center gap-2 text-slate-600">
+              <dt className="flex items-center gap-2 text-muted">
                 <Clock3 size={17} aria-hidden="true" />
                 مدت باز بودن
               </dt>
@@ -88,7 +88,7 @@ function RequestCards({ requests, checkedAt }: { requests: OpenRequest[]; checke
 
 function RequestTable({ requests, checkedAt }: { requests: OpenRequest[]; checkedAt?: string }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-slate-200 lg:block">
+    <div className="hidden overflow-hidden rounded-xl border border-line lg:block">
       <table className="w-full table-fixed whitespace-normal text-start text-base">
         <caption className="sr-only">
           درخواست‌های باز؛ جدیدترین درخواست‌ها در ابتدای فهرست هستند
@@ -101,13 +101,13 @@ function RequestTable({ requests, checkedAt }: { requests: OpenRequest[]; checke
           <col className="w-[17%]" />
           <col className="w-[13%]" />
         </colgroup>
-        <thead className="bg-slate-50">
+        <thead className="bg-soft">
           <tr>
             {["عنوان", "دسته‌بندی", "اولویت", "وضعیت", "تاریخ ثبت", "مدت باز بودن"].map((label) => (
               <th
                 key={label}
                 scope="col"
-                className="px-3 py-4 text-start text-sm font-semibold text-slate-600"
+                className="px-3 py-4 text-start text-sm font-semibold text-muted"
               >
                 {label}
               </th>
@@ -119,23 +119,23 @@ function RequestTable({ requests, checkedAt }: { requests: OpenRequest[]; checke
             <tr key={request.id}>
               <th
                 scope="row"
-                className="border-slate-100 px-3 py-5 text-start font-semibold leading-8 [overflow-wrap:anywhere]"
+                className="border-line px-3 py-5 text-start font-semibold leading-8 [overflow-wrap:anywhere]"
               >
                 {request.title}
               </th>
-              <td className="border-slate-100 px-3 py-5 [overflow-wrap:anywhere]">
+              <td className="border-line px-3 py-5 [overflow-wrap:anywhere]">
                 {request.category?.name ?? "—"}
               </td>
-              <td className="border-slate-100 px-3 py-5">
+              <td className="border-line px-3 py-5">
                 <RequestPriority request={request} />
               </td>
-              <td className="border-slate-100 px-3 py-5">
+              <td className="border-line px-3 py-5">
                 <RequestStatus request={request} />
               </td>
-              <td className="border-slate-100 px-3 py-5">
+              <td className="border-line px-3 py-5">
                 <time dateTime={request.createdAt}>{registrationDate(request.createdAt)}</time>
               </td>
-              <td className="border-slate-100 px-3 py-5">{ageLabel(request, checkedAt)}</td>
+              <td className="border-line px-3 py-5">{ageLabel(request, checkedAt)}</td>
             </tr>
           ))}
         </tbody>
@@ -192,7 +192,7 @@ export function OpenRequests({
           <ClipboardList size={23} aria-hidden="true" />
           درخواست‌های باز
           {validCount(requestCount) && (
-            <span className="rounded-lg bg-blue-50 px-3 py-1 text-base font-medium">
+            <span className="rounded-lg bg-info-soft px-3 py-1 text-base font-medium">
               {visibleReport.data
                 ? `${countText(matchingRequests.length)} از ${countText(requestCount)}`
                 : countText(requestCount)}
@@ -225,7 +225,7 @@ export function OpenRequests({
       ) : overview.error ? (
         <ReportFailure retry={() => void overview.refetch()} />
       ) : requestCount === 0 ? (
-        <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">درخواست بازی وجود ندارد.</p>
+        <p className="rounded-xl bg-success-soft p-4 text-success">درخواست بازی وجود ندارد.</p>
       ) : visibleReport.isPending ? (
         <p role="status">در حال دریافت فهرست درخواست‌ها…</p>
       ) : visibleReport.error ? (
@@ -233,29 +233,27 @@ export function OpenRequests({
       ) : (
         <>
           {oldestRequest && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-soft p-4 text-sm text-muted">
               <span>قدیمی‌ترین درخواست باز: {registrationDate(oldestRequest.createdAt)}</span>
               {oldestRequestAge !== null && (
-                <strong className="text-brand">{countText(oldestRequestAge)} روز از ثبت</strong>
+                <strong className="text-link">{countText(oldestRequestAge)} روز از ثبت</strong>
               )}
             </div>
           )}
           {visibleRequests.length === 0 ? (
-            <p className="py-4 text-slate-600">درخواستی با این فیلتر وجود ندارد.</p>
+            <p className="py-4 text-muted">درخواستی با این فیلتر وجود ندارد.</p>
           ) : (
             <>
               <RequestCards requests={visibleRequests} checkedAt={checkedAt} />
               <RequestTable requests={visibleRequests} checkedAt={checkedAt} />
             </>
           )}
-          <p className="mt-4 text-sm leading-7 text-slate-600">
+          <p className="mt-4 text-sm leading-7 text-muted">
             جدیدترین درخواست‌ها ابتدا نمایش داده می‌شوند. مدت باز بودن از روز ثبت درخواست محاسبه
             می‌شود.
           </p>
           {compact && matchingRequests.length > 3 && (
-            <p className="mt-2 text-sm text-slate-600">
-              فهرست کامل در بخش درخواست‌ها در دسترس است.
-            </p>
+            <p className="mt-2 text-sm text-muted">فهرست کامل در بخش درخواست‌ها در دسترس است.</p>
           )}
         </>
       )}

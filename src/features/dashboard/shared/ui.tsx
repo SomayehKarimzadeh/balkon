@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 export type Tone = "blue" | "green" | "red" | "gold" | "purple" | "muted";
 const toneClasses: Record<Tone, string> = {
-  blue: "[background:#eaf1fa] text-[color:#2f608e]",
-  green: "[background:#e7f5ee] text-[color:#218263]",
-  red: "[background:#fcebed] text-[color:#cc5d63]",
-  gold: "[background:#fbf1db] text-[color:#a3782e]",
-  purple: "[background:#f1ecf9] text-[color:#8870b2]",
-  muted: "[background:#edf1f5] text-[color:#7a8796]",
+  blue: "[background:var(--surface-soft)] text-muted",
+  green: "[background:var(--surface-soft)] text-success",
+  red: "[background:var(--surface-soft)] text-danger",
+  gold: "[background:var(--warning-soft)] text-warning",
+  purple: "[background:var(--surface-soft)] text-violet",
+  muted: "[background:var(--surface-soft)] text-muted",
 };
 export function IconTile({ icon: Icon, tone = "blue" }: { icon: LucideIcon; tone?: Tone }) {
   return (
@@ -80,9 +80,9 @@ export function Panel({
 }) {
   return (
     <section
-      className={`bg-white [border:1px_solid_var(--border)] rounded-[14px] overflow-hidden min-w-0 ${className}`}
+      className={`bg-surface [border:1px_solid_var(--border)] rounded-[14px] overflow-hidden min-w-0 ${className}`}
     >
-      <div className="flex items-center justify-between gap-[10px] py-[17px] px-[18px] [border-bottom:1px_solid_#edf0f5] [&_h2]:flex [&_h2]:gap-[7px] [&_h2]:items-center [&_h2]:text-[12px] [&_h2]:font-bold [&_h2_svg]:text-[color:#637c98] max-[768px]:p-4 max-[768px]:[&_h2]:text-[12px]">
+      <div className="flex items-center justify-between gap-[10px] py-[17px] px-[18px] [border-bottom:1px_solid_var(--line)] [&_h2]:flex [&_h2]:gap-[7px] [&_h2]:items-center [&_h2]:text-[12px] [&_h2]:font-bold [&_h2_svg]:text-muted max-[768px]:p-4 max-[768px]:[&_h2]:text-[12px]">
         <h2>
           {Icon && <Icon size={18} aria-hidden="true" />}
           {title}
@@ -104,7 +104,7 @@ export function MoreLink({
 }) {
   return (
     <Link
-      className="inline-flex items-center gap-[3px] whitespace-nowrap text-[color:#53779e]! text-[9px]"
+      className="inline-flex items-center gap-[3px] whitespace-nowrap text-muted! text-[9px]"
       href={href}
     >
       {children}

@@ -25,6 +25,7 @@ These are persistent requirements from the project owner. Apply them to future w
 - The main users are building managers and people over 50. Prioritize readability, clear actions, and predictable behavior.
 - Use the owner's selected Estedad font throughout the site, including forms and offline pages. Keep the font files local; do not restore the temporary font comparison or switch families without a request.
 - Use Persian, right-to-left layouts, familiar wording, visible field labels, and clear money units. Show Persian calendar dates while sending API dates in the required Gregorian format.
+- Treat Persian RTL as the default in every new or edited screen, including admin, dialogs, previews, forms and offline pages. Use logical start/end spacing for content; isolate phone numbers, emails, passwords, codes and filenames when LTR ordering is needed. RTL back navigation points right and forward navigation points left. Use the shared Persian date input for date filters; never silently send Persian calendar strings to Gregorian API fields.
 - Prefer at least 16px for main content and 14px for secondary text. Controls should have at least a 48px touch target, visible keyboard focus, and sufficient contrast.
 - Pair action icons with text. Do not rely on color alone to communicate status. Keep loading, empty, unavailable, and error states distinct.
 - Responsive behavior is mandatory. On small screens, turn dense tables into readable cards instead of requiring horizontal scrolling to read essential information. Desktop tables may show the same data in columns.
@@ -38,6 +39,7 @@ These are persistent requirements from the project owner. Apply them to future w
 - Use exact integer arithmetic (`BigInt`) for rial amounts. Do not subtract cheque commitments twice or add overdue debt to a total that already includes it.
 - Honor the selected building, role, plan, and explicit permissions. Keep credentials server-side. Load all necessary pages before displaying aggregate totals; report incomplete results as unknown.
 - Keep API paths, JSON field names, and technical implementation notes out of normal user-facing screens.
+- Form errors must show readable Persian explanations. Keep internal error codes and diagnostics out of displayed messages; preserve actionable field and row validation messages. Use `src/lib/user-error-message.ts` when handling error text.
 
 ### Code readability
 

@@ -42,7 +42,7 @@ export function OpenRequestsCard({
         <button
           type="button"
           onClick={onRequests}
-          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 text-sm! font-semibold text-brand hover:bg-slate-50"
+          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-line px-3 text-sm! font-semibold text-link hover:bg-soft"
         >
           مشاهده درخواست‌ها
           <ArrowLeft size={17} aria-hidden="true" />
@@ -50,11 +50,11 @@ export function OpenRequestsCard({
       }
     >
       {count === 0 ? (
-        <p className="rounded-xl bg-[#edf7f2] p-3 text-sm leading-7 text-[#276653]">
+        <p className="rounded-xl bg-soft p-3 text-sm leading-7 text-success">
           درخواست بازی وجود ندارد.
         </p>
       ) : (
-        <div className="rounded-xl border border-[#f0dfbf] bg-[#fff8ed] p-3 text-[#7d5723]">
+        <div className="rounded-xl border border-line bg-soft p-3 text-warning">
           <h3 className="mb-2 flex items-center gap-2 text-sm! font-bold">
             <Clock3 size={17} aria-hidden="true" />
             قدیمی‌ترین درخواست باز

@@ -48,7 +48,7 @@ export function ManagerHome() {
             { count: activeTickets.length, label: "درخواست باز", section: "tickets" },
           ].map((item) => (
             <Link
-              className="bg-white [border:1px_solid_var(--border)] py-4 px-3 rounded-[11px] text-center [&_strong]:text-[23px] [&_strong]:font-bold [&_strong]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:block [&_small]:mt-1 max-[360px]:px-2 max-[360px]:[&_small]:text-[9px]"
+              className="bg-surface [border:1px_solid_var(--border)] py-4 px-3 rounded-[11px] text-center [&_strong]:text-[23px] [&_strong]:font-bold [&_strong]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:block [&_small]:mt-1 max-[360px]:px-2 max-[360px]:[&_small]:text-[9px]"
               key={item.label}
               href={routes.dashboard("manager", item.section as "building" | "finance" | "tickets")}
             >
@@ -92,7 +92,7 @@ export function ManagerHome() {
             <Link
               key={item.title}
               href={`${routes.dashboard("manager", item.section as "finance" | "building")}#${item.hash}`}
-              className="flex items-center gap-[11px] py-[18px] px-[15px] bg-white [border:1px_solid_var(--border)] rounded-[11px] [&_strong]:text-[12px] [&_strong]:block [&_strong]:text-brand [&_small]:text-[10px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:var(--secondary)] max-[768px]:py-[15px] max-[768px]:px-3 max-[768px]:gap-[9px] max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[18px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[360px]:flex-col max-[360px]:items-start"
+              className="flex items-center gap-[11px] py-[18px] px-[15px] bg-surface [border:1px_solid_var(--border)] rounded-[11px] [&_strong]:text-[12px] [&_strong]:block [&_strong]:text-link [&_small]:text-[10px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:var(--secondary)] max-[768px]:py-[15px] max-[768px]:px-3 max-[768px]:gap-[9px] max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[18px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[360px]:flex-col max-[360px]:items-start"
             >
               <IconTile icon={item.icon} />
               <span>
@@ -103,7 +103,7 @@ export function ManagerHome() {
           ))}
         </div>
         <button
-          className="relative flex items-center gap-[11px] text-start py-[15px] px-[13px] min-h-[87px] bg-white [border:1px_solid_var(--border)] rounded-[11px] [font:inherit] cursor-pointer [transition:border-color_0.2s,_box-shadow_0.2s] [&:hover]:[border-color:#bac9dc] [&:hover]:[box-shadow:0_4px_12px_#142b4407] [&_strong]:block [&_strong]:text-[11px] [&_strong]:[font-weight:650] [&_small]:block [&_small]:mt-[5px] [&_small]:text-[color:var(--secondary)] [&_small]:text-[9px] [&_small]:leading-[1.9] max-[768px]:py-[14px] max-[768px]:px-[10px] max-[768px]:min-h-[85px] max-[768px]:gap-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile]:rounded-[9px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[19px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[768px]:[&_small]:leading-[1.8] max-[768px]:[&_small]:mt-[3px] max-[768px]:[&.ui-workspace-setupAction]:[grid-column:1/-1] max-[768px]:[&.ui-workspace-setupAction]:flex-row max-[768px]:[&.ui-workspace-setupAction]:items-center max-[768px]:[&.ui-workspace-setupAction]:min-h-[87px] max-[768px]:[&.ui-workspace-setupAction]:gap-3 max-[768px]:[&.ui-workspace-setupAction]:py-4 max-[768px]:[&.ui-workspace-setupAction]:px-3 ui-workspace-setupAction [background:linear-gradient(110deg,_#f8f3e7,_#fffcf5)] [border:1px_dashed_#d1b16e] w-full mt-[13px]"
+          className="relative flex items-center gap-[11px] text-start py-[15px] px-[13px] min-h-[87px] bg-surface [border:1px_solid_var(--border)] rounded-[11px] [font:inherit] cursor-pointer [transition:border-color_0.2s,_box-shadow_0.2s] [&:hover]:[border-color:#bac9dc] [&:hover]:[box-shadow:0_4px_12px_#142b4407] [&_strong]:block [&_strong]:text-[11px] [&_strong]:[font-weight:650] [&_small]:block [&_small]:mt-[5px] [&_small]:text-[color:var(--secondary)] [&_small]:text-[9px] [&_small]:leading-[1.9] max-[768px]:py-[14px] max-[768px]:px-[10px] max-[768px]:min-h-[85px] max-[768px]:gap-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:[&_.ui-workspace-iconTile]:w-[33px] max-[768px]:[&_.ui-workspace-iconTile]:h-[33px] max-[768px]:[&_.ui-workspace-iconTile]:rounded-[9px] max-[768px]:[&_.ui-workspace-iconTile_svg]:w-[19px] max-[768px]:[&_strong]:text-[11px] max-[768px]:[&_small]:text-[9px] max-[768px]:[&_small]:leading-[1.8] max-[768px]:[&_small]:mt-[3px] max-[768px]:[&.ui-workspace-setupAction]:[grid-column:1/-1] max-[768px]:[&.ui-workspace-setupAction]:flex-row max-[768px]:[&.ui-workspace-setupAction]:items-center max-[768px]:[&.ui-workspace-setupAction]:min-h-[87px] max-[768px]:[&.ui-workspace-setupAction]:gap-3 max-[768px]:[&.ui-workspace-setupAction]:py-4 max-[768px]:[&.ui-workspace-setupAction]:px-3 ui-workspace-setupAction [background:linear-gradient(110deg,_var(--surface-soft),_var(--surface-soft))] [border:1px_dashed_var(--line)] w-full mt-[13px]"
           onClick={() => setSetupOpen(true)}
         >
           <IconTile icon={Rocket} tone="gold" />
@@ -116,12 +116,12 @@ export function ManagerHome() {
           title="آخرین درخواست‌ها"
           action={<MoreLink href={routes.dashboard("manager", "tickets")}>همه درخواست‌ها</MoreLink>}
         />
-        <div className="bg-white [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
+        <div className="bg-surface [border:1px_solid_var(--border)] rounded-[13px] overflow-hidden [&_>_.ui-workspace-row]:px-[17px]">
           {activeTickets.slice(0, 3).map((ticket) => (
             <Link
               key={ticket.id}
               href={`${routes.dashboard("manager", "tickets")}#ticket-${ticket.id}`}
-              className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
+              className="ui-workspace-row flex justify-between items-center gap-3 py-[15px] px-0 [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0] [&_strong]:text-[12px] [&_strong]:font-semibold [&_p]:block [&_p]:text-[10px] [&_p]:text-[color:var(--secondary)] [&_p]:mt-[3px] [&_small]:block [&_small]:text-[10px] [&_small]:text-[color:var(--secondary)] [&_small]:mt-[3px]"
             >
               <div>
                 <strong>{ticket.title}</strong>
@@ -148,13 +148,13 @@ export function ManagerHome() {
               <Link
                 href={`${routes.dashboard("manager", "tickets")}#ticket-${ticket.id}`}
                 key={ticket.id}
-                className="flex items-center gap-[9px] min-h-[75px] py-[14px] [border-bottom:1px_solid_#f0f3f7] [&:last-child]:[border-bottom:0]"
+                className="flex items-center gap-[9px] min-h-[75px] py-[14px] [border-bottom:1px_solid_var(--line)] [&:last-child]:[border-bottom:0]"
               >
                 <span
                   className="w-[6px] h-[6px] rounded-[50%] [background:#c6a05a] shrink-0 [&[data-urgent=true]]:[background:#d96065] [&[data-urgent=true]]:[box-shadow:0_0_0_3px_#faebec]"
                   data-urgent={ticket.urgent}
                 />
-                <div className="min-w-0 flex-1 [&_strong]:text-[11px] [&_strong]:[font-weight:550] [&_strong]:block [&_strong]:leading-[1.9] [&_small]:block [&_small]:text-[color:#95a0ad] [&_small]:text-[9px] [&_small]:mt-1">
+                <div className="min-w-0 flex-1 [&_strong]:text-[11px] [&_strong]:[font-weight:550] [&_strong]:block [&_strong]:leading-[1.9] [&_small]:block [&_small]:text-muted [&_small]:text-[9px] [&_small]:mt-1">
                   <strong>{ticket.title}</strong>
                   <small>
                     {ticket.author} · {ticket.date}

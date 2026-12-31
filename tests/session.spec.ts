@@ -59,3 +59,80 @@ test("expired token cannot restore a saved building", async ({ context, page }) 
   await page.goto("/login?mode=live");
   await expect(page.locator("input[type=tel]")).toBeVisible();
 });
+
+for (const role of ["manager", "resident"] as const) {
+  test(`signed-in ${role} can visit the public home and return to the correct panel without logging out`, async ({
+    context,
+    page,
+  }) => {
+    expect(
+      (
+        await context.request.post("/api/auth/otp/verify", {
+          data: { mobile: "09123456789", code: "654987" },
+        })
+      ).ok(),
+    ).toBe(true);
+    const contextCode = role === "manager" ? "ctx_test_management" : "ctx_test_resident";
+    expect(
+      (await context.request.post("/api/contexts/select", { data: { contextCode } })).ok(),
+    ).toBe(true);
+    const cookiesBefore = (await context.cookies()).filter((cookie) =>
+      cookie.name.startsWith("balkon_"),
+    );
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("#hero-title")).toBeVisible();
+    const panelLink = page.getByRole("link", { name: "رفتن به پنل من", exact: true });
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(panelLink).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+    }
+    await panelLink.click();
+    await expect(page).toHaveURL(new RegExp(`/app/${role}$`));
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page
+      .getByRole("navigation", { name: "منوی پنل" })
+      .getByRole("button", { name: "بیشتر", exact: true })
+      .click();
+    await page
+      .getByRole("region", { name: "تنظیمات حساب", exact: true })
+      .getByRole("link", { name: "مشاهده سایت", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    expect((await context.cookies()).filter((cookie) => cookie.name.startsWith("balkon_"))).toEqual(
+      cookiesBefore,
+    );
+    await page.goto("/login");
+    await expect(page).toHaveURL(new RegExp(`/app/${role}$`));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page
+      .getByRole("navigation", { name: "منوی پنل" })
+      .getByRole("link", { name: "مشاهده سایت", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+}
+
+test("public home remains available before context selection and with an expired session", async ({
+  context,
+  page,
+}) => {
+  await context.request.post("/api/auth/otp/verify", {
+    data: { mobile: "09123456789", code: "654987" },
+  });
+  await page.goto("/");
+  await expect(page.locator("#hero-title")).toBeVisible();
+  await page.getByRole("link", { name: "رفتن به پنل من", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await context.clearCookies();
+  await context.addCookies([
+    { name: "balkon_token", value: "expired", url: "http://127.0.0.1:3100", httpOnly: true },
+  ]);
+  await page.goto("/");
+  await expect(page.locator("#hero-title")).toBeVisible();
+  await page.getByRole("link", { name: "رفتن به پنل من", exact: true }).click();
+  await expect(page.locator('input[type="tel"]')).toBeVisible();
+});

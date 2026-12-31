@@ -16,7 +16,7 @@ export type PanelTicket = {
 export type Destination =
   "expense" | "income" | "charge" | "building" | "notice" | "tickets" | "debtors" | "finance";
 const surface =
-  "min-w-0 rounded-2xl border border-slate-200/90 bg-white shadow-[0_3px_10px_#0c294408]";
+  "min-w-0 rounded-2xl border border-line/90 bg-surface shadow-[0_3px_10px_#0c294408]";
 function BalconySkyline() {
   return (
     <svg
@@ -73,6 +73,7 @@ function BalconySkyline() {
   );
 }
 export function ManagerOverview({
+  contextCode,
   buildingStats,
   setup,
   requests,
@@ -85,6 +86,7 @@ export function ManagerOverview({
   go,
   latest,
 }: {
+  contextCode?: string;
   buildingStats?: ReactNode;
   setup?: ReactNode;
   requests?: ReactNode;
@@ -105,7 +107,7 @@ export function ManagerOverview({
             title: "اطلاعیه جدید",
             icon: Megaphone,
             allowed: true,
-            color: "bg-blue-50 text-blue-700",
+            color: "bg-info-soft text-link",
             run: () => go("notice"),
           },
         ]
@@ -113,6 +115,7 @@ export function ManagerOverview({
   ];
   return (
     <>
+      {dashboard && setup}
       {dashboard ? (
         dashboard
       ) : (
@@ -125,7 +128,7 @@ export function ManagerOverview({
               {finance ? (
                 <button
                   type="button"
-                  className="relative flex flex-1 items-center min-h-[260px] w-full p-7 text-start [&:focus-visible]:[outline:3px_solid_#f4cb82] [&:focus-visible]:[outline-offset:-5px] max-[480px]:min-h-[240px] max-[480px]:p-5"
+                  className="relative flex flex-1 items-center min-h-[260px] w-full p-7 text-start [&:focus-visible]:[outline:3px_solid_var(--line)] [&:focus-visible]:[outline-offset:-5px] max-[480px]:min-h-[240px] max-[480px]:p-5"
                   onClick={() => go("finance")}
                 >
                   <BalconySkyline />
@@ -160,7 +163,7 @@ export function ManagerOverview({
                       key={a.title}
                       disabled={!a.allowed}
                       onClick={a.run}
-                      className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 font-semibold! transition hover:bg-slate-200/30 active:bg-slate-200/40 xl:flex-row xl:gap-2"
+                      className="disabled:opacity-50 disabled:cursor-not-allowed! flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 font-semibold! transition hover:bg-soft/30 active:bg-soft/40 xl:flex-row xl:gap-2"
                     >
                       <span className={"rounded-xl p-1.5 " + a.color}>
                         <a.icon size={17} />
@@ -177,17 +180,16 @@ export function ManagerOverview({
       )}
       {!dashboard && buildingStats && <div className="min-w-0">{buildingStats}</div>}
       {requests}
-      {dashboard && setup}
       {units && !dashboard && (
         <div className="order-4 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs">
           <button
-            className="max-w-full truncate rounded-lg px-2 py-3 text-brand hover:underline"
+            className="max-w-full truncate rounded-lg px-2 py-3 text-link hover:underline"
             onClick={() => go("building")}
           >
             آخرین اطلاعیه · {latest}
           </button>
           <button
-            className="flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 hover:border-brand disabled:cursor-not-allowed! disabled:opacity-50"
+            className="flex min-h-11 items-center gap-1 rounded-xl border border-line bg-surface px-3 hover:border-brand disabled:cursor-not-allowed! disabled:opacity-50"
             disabled={!access.importUnits}
             onClick={() => setDialog("setup")}
           >
@@ -206,14 +208,20 @@ export function ManagerOverview({
               onClick={() => go("finance")}
             >
               <span className="truncate">{e.title}</span>
-              <span className={e.delta > 0 ? "text-emerald-700" : "text-rose-700"}>
+              <span className={e.delta > 0 ? "text-success" : "text-danger"}>
                 {fa(e.delta)} تومان
               </span>
             </button>
           ))}
         </section>
       )}
-      {access.importUnits && dialog === "setup" && <SetupDialog onClose={() => setDialog(null)} />}
+      {access.importUnits && dialog === "setup" && (
+        <SetupDialog
+          canImport={access.importUnits}
+          contextCode={contextCode}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {access.unitDetails && dialog === "occupancy" && (
         <Modal title="وضعیت سکونت آزمایشی" onClose={() => setDialog(null)}>
           <div className="grid gap-3 p-5">

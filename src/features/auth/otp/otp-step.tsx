@@ -126,7 +126,7 @@ export function OtpStep({ mobile, onEditMobile, initialMessage }: OtpStepProps) 
             disabled={busy || userNotFound}
             aria-invalid={Boolean(verification.error)}
             aria-describedby={`otp-help${verification.error ? " otp-error" : ""}`}
-            className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-white text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-[#78879a] placeholder:opacity-100 p-3 text-center text-[23px] font-[550] tracking-[12px] placeholder:text-[20px] placeholder:tracking-[12px]"
+            className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-surface text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-muted placeholder:opacity-100 p-3 text-center text-[23px] font-[550] tracking-[12px] placeholder:text-[20px] placeholder:tracking-[12px]"
           />
           <p id="otp-help" className="text-muted text-[10px] leading-[1.9]">
             {code.length === OTP_LENGTH
@@ -134,18 +134,14 @@ export function OtpStep({ mobile, onEditMobile, initialMessage }: OtpStepProps) 
               : (OTP_LENGTH - code.length).toLocaleString("fa-IR") + " رقم باقی مانده است."}
           </p>
           {verification.error && (
-            <p
-              id="otp-error"
-              className="text-[color:#ae3434] text-[11px] leading-[1.9]"
-              role="alert"
-            >
+            <p id="otp-error" className="text-danger text-[11px] leading-[1.9]" role="alert">
               {verification.error.message}
             </p>
           )}
         </div>
         <button
           type="submit"
-          className="w-full min-h-[52px] py-3 px-5 flex items-center justify-center gap-[17px] [border:1px_solid_var(--brand)] rounded-[9px] [background:var(--brand)] text-[color:var(--on-brand)] text-[13px] font-semibold [transition:background_0.2s] [&:hover]:[background:var(--brand-hover)] [&:disabled]:[background:#e6eaf0] [&:disabled]:[border-color:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+          className="w-full min-h-[52px] py-3 px-5 flex items-center justify-center gap-[17px] [border:1px_solid_var(--brand)] rounded-[9px] [background:var(--brand)] text-[color:var(--on-brand)] text-[13px] font-semibold [transition:background_0.2s] [&:hover]:[background:var(--brand-hover)] [&:disabled]:[background:var(--surface-soft)] [&:disabled]:[border-color:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
           disabled={busy || !validCode || userNotFound}
           aria-busy={verification.isPending}
           aria-describedby="otp-help"
@@ -177,7 +173,7 @@ export function OtpStep({ mobile, onEditMobile, initialMessage }: OtpStepProps) 
           {status}
         </div>
         {otpRequest.error && (
-          <p className="text-[color:#ae3434] text-[11px] leading-[1.9]" role="alert">
+          <p className="text-danger text-[11px] leading-[1.9]" role="alert">
             {otpRequest.error.message}
           </p>
         )}

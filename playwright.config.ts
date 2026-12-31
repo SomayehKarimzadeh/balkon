@@ -26,6 +26,7 @@ export default defineConfig({
       env: {
         API_BASE_URL: "http://127.0.0.1:3101",
         DEMO_LOGIN_ENABLED: "true",
+        ADMIN_SESSION_SECRET: Buffer.alloc(32, 1).toString("base64"),
       },
       timeout: 30_000,
     },

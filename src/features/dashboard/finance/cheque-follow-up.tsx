@@ -66,25 +66,20 @@ export function ChequeFollowUp({
                 {data.ranges.every((r) => r.status === "unavailable") ? (
                   <p>دسترسی مشاهده چک‌ها فعال نیست.</p>
                 ) : !visible?.length ? (
-                  <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">
+                  <p className="rounded-xl bg-success-soft p-4 text-success">
                     چک بازی در این بازه‌ها وجود ندارد.
                   </p>
                 ) : (
                   <dl className="grid gap-3 md:grid-cols-3">
                     {visible!.map((range) => (
-                      <div
-                        key={range.key}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
+                      <div key={range.key} className="rounded-xl border border-line bg-soft p-4">
                         <dt className="mb-3 flex items-center gap-2 font-semibold">
                           <CalendarClock size={18} aria-hidden="true" />
                           {range.label}
                         </dt>
                         <dd>
                           {range.status === "unknown" ? (
-                            <span className="text-amber-900">
-                              نامشخص؛ دریافت همه صفحات کامل نشد.
-                            </span>
+                            <span className="text-warning">نامشخص؛ دریافت همه صفحات کامل نشد.</span>
                           ) : (
                             <>
                               <strong className="block text-xl">

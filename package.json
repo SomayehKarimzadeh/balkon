@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "test:pwa": "playwright test tests/pwa.spec.ts",
     "test:auth": "playwright test tests/otp-request.spec.ts",
+    "test:admin": "playwright test tests/admin-auth.spec.ts tests/admin-management.spec.ts tests/admin-subscriptions.spec.ts tests/admin-buildings.spec.ts",
     "test:network": "playwright test tests/network-isolation.spec.ts",
     "test:e2e": "playwright test"
   },

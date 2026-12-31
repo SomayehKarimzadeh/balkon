@@ -16,7 +16,7 @@ test("logout confirmation is cancellable and only revokes the current device", a
   await page.goto("/demo/manager");
   const trigger = page.getByRole("button", { name: "خروج از حساب کاربری" });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "از حساب کاربری خارج می‌شوید؟" });
+  const dialog = page.getByRole("dialog", { name: "مطمئن هستید می‌خواهید خارج شوید؟" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "انصراف" }).click();
   await expect(dialog).toHaveCount(0);

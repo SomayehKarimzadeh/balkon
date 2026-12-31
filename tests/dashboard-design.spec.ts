@@ -36,11 +36,27 @@ test("dashboard changes navigation and presentation across mobile and desktop", 
       expect(nav!.y + nav!.height).toBe(900);
     }
     const cards = home.getByRole("group", { name: "کارت‌های خلاصه ساختمان" });
-    await expect(cards.locator(":scope > section")).toHaveCount(7);
-    const columns = await cards.evaluate(
-      (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
-    );
-    expect(columns).toBe(width >= 1280 ? 4 : width >= 768 ? 2 : 1);
+    await expect(cards.getByRole("region")).toHaveCount(7);
+    const balance = cards.getByRole("region", { name: "موجودی ساختمان", exact: true });
+    const debt = cards.getByRole("region", { name: "مطالبات از واحدها", exact: true });
+    const charges = cards.getByRole("region", { name: "شارژهای این دوره", exact: true });
+    const balanceBounds = (await balance.boundingBox())!;
+    const debtBounds = (await debt.boundingBox())!;
+    const chargeBounds = (await charges.boundingBox())!;
+    if (width >= 1280) {
+      expect(Math.abs(balanceBounds.y - debtBounds.y)).toBeLessThan(2);
+      expect(Math.abs(balanceBounds.y - chargeBounds.y)).toBeLessThan(2);
+      expect(balanceBounds.width).toBeGreaterThan(debtBounds.width);
+    } else if (width < 768) {
+      expect(debtBounds.y).toBeGreaterThan(balanceBounds.y + balanceBounds.height);
+      expect(chargeBounds.y).toBeGreaterThan(debtBounds.y + debtBounds.height);
+    }
+    expect(
+      await debt
+        .locator("dd")
+        .first()
+        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+    ).toBeGreaterThanOrEqual(28);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -50,6 +66,12 @@ test("dashboard changes navigation and presentation across mobile and desktop", 
         fullPage: true,
       });
   }
+  const chequeSummary = home
+    .getByRole("region", { name: "موجودی ساختمان", exact: true })
+    .locator("summary");
+  await chequeSummary.click();
+  await expect(home.getByText("سررسید امروز", { exact: true })).toBeVisible();
+  await chequeSummary.click();
   await home.getByRole("button", { name: "صدور شارژ", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(

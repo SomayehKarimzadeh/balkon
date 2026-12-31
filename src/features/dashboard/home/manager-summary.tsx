@@ -60,7 +60,7 @@ export function ManagerSummary({
       {cards.map((card, index) => (
         <Link
           key={card.label}
-          className="py-[18px] px-[15px] [border:1px_solid_var(--border)] rounded-[13px] bg-white min-w-0 [&_.ui-workspace-iconTile]:w-[35px] [&_.ui-workspace-iconTile]:h-[35px] [&_.ui-workspace-iconTile]:rounded-[10px] [&_.ui-workspace-iconTile_svg]:w-[18px] max-[1024px]:py-[15px] max-[1024px]:px-3 max-[768px]:py-4 max-[768px]:px-[13px] max-[768px]:[&:last-child]:[grid-column:1/-1] max-[360px]:py-[14px] max-[360px]:px-[10px] max-[360px]:[&_.ui-workspace-iconTile]:w-[30px] max-[360px]:[&_.ui-workspace-iconTile]:h-[30px]"
+          className="py-[18px] px-[15px] [border:1px_solid_var(--border)] rounded-[13px] bg-surface min-w-0 [&_.ui-workspace-iconTile]:w-[35px] [&_.ui-workspace-iconTile]:h-[35px] [&_.ui-workspace-iconTile]:rounded-[10px] [&_.ui-workspace-iconTile_svg]:w-[18px] max-[1024px]:py-[15px] max-[1024px]:px-3 max-[768px]:py-4 max-[768px]:px-[13px] max-[768px]:[&:last-child]:[grid-column:1/-1] max-[360px]:py-[14px] max-[360px]:px-[10px] max-[360px]:[&_.ui-workspace-iconTile]:w-[30px] max-[360px]:[&_.ui-workspace-iconTile]:h-[30px]"
           href={routes.dashboard("manager", card.section)}
         >
           <div className="flex justify-between gap-[7px] items-start">
@@ -81,7 +81,7 @@ export function ManagerSummary({
             {card.detail}
           </small>
           {index === 4 && (
-            <div className="[border-top:1px_solid_#f0f2f5] pt-[9px] mt-[10px] grid gap-[6px] [&_>_div]:flex [&_>_div]:items-center [&_>_div]:gap-[6px] [&_>_div]:text-[color:#8a95a3] [&_>_div]:text-[8px] [&_>_div_>_span]:w-[30px] [&_i]:flex-1 [&_i]:[background:#f0f3f8] [&_i]:h-[4px] [&_i]:rounded-[4px] [&_i]:overflow-hidden [&_b]:block [&_b]:h-full [&_b]:[background:#537fab] [&_b]:rounded-[inherit] [&_>_div:last-child_b]:[background:#d4ae62] [&_small]:text-[8px] [&_small]:min-w-[37px] max-[768px]:flex max-[768px]:gap-5 max-[768px]:[&_>_div]:flex-1">
+            <div className="[border-top:1px_solid_var(--line)] pt-[9px] mt-[10px] grid gap-[6px] [&_>_div]:flex [&_>_div]:items-center [&_>_div]:gap-[6px] [&_>_div]:text-muted [&_>_div]:text-[8px] [&_>_div_>_span]:w-[30px] [&_i]:flex-1 [&_i]:[background:var(--surface-soft)] [&_i]:h-[4px] [&_i]:rounded-[4px] [&_i]:overflow-hidden [&_b]:block [&_b]:h-full [&_b]:[background:#537fab] [&_b]:rounded-[inherit] [&_>_div:last-child_b]:[background:#d4ae62] [&_small]:text-[8px] [&_small]:min-w-[37px] max-[768px]:flex max-[768px]:gap-5 max-[768px]:[&_>_div]:flex-1">
               <div>
                 <span>مالک</span>
                 <i>
@@ -169,7 +169,7 @@ export function CollectionChart() {
           </div>
         ))}
       </div>
-      <p className="text-[9px] text-[color:#8b97a5] [background:#f6f8fb] py-2 px-[10px] rounded-[7px] mt-4">
+      <p className="text-[9px] text-muted [background:var(--surface-soft)] py-2 px-[10px] rounded-[7px] mt-4">
         از مجموع ۲۲ واحد قابل شارژ · داده‌های نمونه
       </p>
     </Panel>

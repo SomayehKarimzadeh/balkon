@@ -90,7 +90,7 @@ export function LoginForm() {
           disabled={busy || step === "code"}
           aria-pressed={method === "otp"}
           onClick={() => changeMethod("otp")}
-          className="flex items-center justify-center gap-2 rounded-[7px] border border-transparent bg-transparent px-[6px] py-[11px] text-[11px] font-[550] text-muted aria-pressed:border-[var(--brand-border)] aria-pressed:bg-white aria-pressed:text-[var(--brand-deep)] aria-pressed:shadow-[0_2px_6px_#0b2b4c08] disabled:cursor-not-allowed max-[521px]:gap-[6px] max-[521px]:text-[10px] max-[521px]:[&_svg]:size-[15px] max-[521px]:[&_svg]:shrink-0"
+          className="flex items-center justify-center gap-2 rounded-[7px] border border-transparent bg-transparent px-[6px] py-[11px] text-[11px] font-[550] text-muted aria-pressed:border-[var(--brand-border)] aria-pressed:bg-surface aria-pressed:text-[var(--brand-deep)] aria-pressed:shadow-[0_2px_6px_#0b2b4c08] disabled:cursor-not-allowed max-[521px]:gap-[6px] max-[521px]:text-[10px] max-[521px]:[&_svg]:size-[15px] max-[521px]:[&_svg]:shrink-0"
         >
           <MessageSquareText size={18} aria-hidden="true" /> ورود با کد تأیید
         </button>
@@ -99,12 +99,12 @@ export function LoginForm() {
           disabled={busy || step === "code"}
           aria-pressed={method === "password"}
           onClick={() => changeMethod("password")}
-          className="flex items-center justify-center gap-2 rounded-[7px] border border-transparent bg-transparent px-[6px] py-[11px] text-[11px] font-[550] text-muted aria-pressed:border-[var(--brand-border)] aria-pressed:bg-white aria-pressed:text-[var(--brand-deep)] aria-pressed:shadow-[0_2px_6px_#0b2b4c08] disabled:cursor-not-allowed max-[521px]:gap-[6px] max-[521px]:text-[10px] max-[521px]:[&_svg]:size-[15px] max-[521px]:[&_svg]:shrink-0"
+          className="flex items-center justify-center gap-2 rounded-[7px] border border-transparent bg-transparent px-[6px] py-[11px] text-[11px] font-[550] text-muted aria-pressed:border-[var(--brand-border)] aria-pressed:bg-surface aria-pressed:text-[var(--brand-deep)] aria-pressed:shadow-[0_2px_6px_#0b2b4c08] disabled:cursor-not-allowed max-[521px]:gap-[6px] max-[521px]:text-[10px] max-[521px]:[&_svg]:size-[15px] max-[521px]:[&_svg]:shrink-0"
         >
           <KeyRound size={18} aria-hidden="true" /> ورود با رمز عبور
         </button>
       </div>
-      <div className="flex items-start gap-[9px] [background:#fff9ec] [border:1px_solid_#eadbb8] py-[11px] px-[13px] rounded-[8px] text-[color:#75591f] mt-5 text-[10px] leading-[1.9] [&_>_svg]:shrink-0 [&_>_svg]:mt-[2px] [&_strong]:block [&_strong]:text-[11px] [&_strong]:font-semibold">
+      <div className="flex items-start gap-[9px] [background:var(--surface-soft)] [border:1px_solid_var(--line)] py-[11px] px-[13px] rounded-[8px] text-warning mt-5 text-[10px] leading-[1.9] [&_>_svg]:shrink-0 [&_>_svg]:mt-[2px] [&_strong]:block [&_strong]:text-[11px] [&_strong]:font-semibold">
         <Info size={17} aria-hidden="true" />
         <p>
           <strong>{method === "otp" ? "دریافت کد تأیید" : "ورود با رمز عبور"}</strong>
@@ -129,7 +129,7 @@ export function LoginForm() {
             <div className="relative">
               <Smartphone
                 size={19}
-                className="absolute [right:15px] [top:16px] text-muted [pointer-events:none]"
+                className="absolute [inset-inline-start:15px] [top:16px] text-muted [pointer-events:none]"
                 aria-hidden="true"
               />
               <input
@@ -153,14 +153,14 @@ export function LoginForm() {
                 dir="ltr"
                 aria-invalid={Boolean(errors.mobile)}
                 aria-describedby={`mobile-help${errors.mobile ? " mobile-error" : ""}`}
-                className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-white text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-[#78879a] placeholder:opacity-100 py-3 pr-11 pl-4 text-[15px] placeholder:text-[13px] placeholder:tracking-[1px] max-[521px]:text-[16px]"
+                className="w-full h-[52px] rounded-[9px] [border:1px_solid_var(--line)] bg-surface text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-[var(--brand-strong)] focus:shadow-[0_0_0_3px_#123b6326] aria-invalid:border-[#bc4949] aria-invalid:focus:shadow-[0_0_0_3px_#bc494915] disabled:bg-[var(--canvas)] placeholder:text-muted placeholder:opacity-100 py-3 pe-11 ps-4 text-[15px] placeholder:text-[13px] placeholder:tracking-[1px] max-[521px]:text-[16px]"
               />
             </div>
             <p id="mobile-help" className="text-muted text-[10px] leading-[1.9]">
               شماره را با ۰۹ شروع کنید. ارقام فارسی و انگلیسی پذیرفته می‌شوند.
             </p>
             {errors.mobile && (
-              <p id="mobile-error" className="text-[color:#ae3434] text-[11px] leading-[1.9]">
+              <p id="mobile-error" className="text-danger text-[11px] leading-[1.9]">
                 {errors.mobile}
               </p>
             )}
@@ -178,7 +178,7 @@ export function LoginForm() {
             />
           )}
           <button
-            className="w-full min-h-[52px] py-3 px-5 flex items-center justify-center gap-[17px] [border:1px_solid_var(--brand)] rounded-[9px] [background:var(--brand)] text-[color:var(--on-brand)] text-[13px] font-semibold [transition:background_0.2s] [&:hover]:[background:var(--brand-hover)] [&:disabled]:[background:#e6eaf0] [&:disabled]:[border-color:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+            className="w-full min-h-[52px] py-3 px-5 flex items-center justify-center gap-[17px] [border:1px_solid_var(--brand)] rounded-[9px] [background:var(--brand)] text-[color:var(--on-brand)] text-[13px] font-semibold [transition:background_0.2s] [&:hover]:[background:var(--brand-hover)] [&:disabled]:[background:var(--surface-soft)] [&:disabled]:[border-color:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
             type="submit"
             disabled={!hydrated || busy}
             aria-busy={busy}
@@ -200,7 +200,7 @@ export function LoginForm() {
               : "اگر از دستگاه مشترک استفاده می‌کنید، در پایان از حساب خارج شوید."}
           </p>
           {(otpRequest.error || passwordLogin.error) && (
-            <p className="text-[color:#ae3434] text-[11px] leading-[1.9]" role="alert">
+            <p className="text-danger text-[11px] leading-[1.9]" role="alert">
               {otpRequest.error?.message ?? passwordLogin.error?.message}
             </p>
           )}

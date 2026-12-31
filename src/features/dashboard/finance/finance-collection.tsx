@@ -6,10 +6,10 @@ import type { PanelAccess } from "../shell/panel-access";
 import type { Destination } from "../home/manager-overview";
 import { debtors, formatNumber as fa } from "../demo/demo-data";
 import { Modal } from "../shared/modal";
-const surface = "min-w-0 rounded-2xl border border-slate-200/90 bg-white shadow-sm";
+const surface = "min-w-0 rounded-2xl border border-line/90 bg-surface shadow-sm";
 const heading =
-  "flex min-h-13 items-center justify-between gap-2 border-b border-slate-100 px-4 text-sm font-bold";
-const link = "flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:underline";
+  "flex min-h-13 items-center justify-between gap-2 border-b border-line px-4 text-sm font-bold";
+const link = "flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline";
 const waived = 1;
 const billed = 22;
 const paid = billed - debtors.length - waived;
@@ -47,13 +47,13 @@ export function FinanceCollection({
         <>
           <div className={surface + " overflow-hidden"}>
             {access.statistics && (
-              <section id="collection" className="border-b border-slate-100 bg-[#f7fcfa] px-4 py-3">
+              <section id="collection" className="border-b border-line bg-soft px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="flex items-center gap-2">
-                    <TrendingUp size={18} className="text-emerald-700" />
+                    <TrendingUp size={18} className="text-success" />
                     وصول شارژ ماه
                   </h2>
-                  <strong className="text-xl text-emerald-800">{fa(rate)}٪</strong>
+                  <strong className="text-xl text-success">{fa(rate)}٪</strong>
                 </div>
                 <div aria-hidden="true" className="my-3 flex gap-1">
                   {breakdown.map((b) =>
@@ -87,7 +87,7 @@ export function FinanceCollection({
                     <ArrowLeft size={14} />
                   </button>
                 </div>
-                <div className="divide-y divide-slate-100 px-4">
+                <div className="divide-y divide-line px-4">
                   {debtList.map((d, i) => (
                     <div key={d.unit} className="flex items-center gap-2 py-3">
                       <span className="min-w-0 flex-1 text-[13px] font-bold">
@@ -96,12 +96,12 @@ export function FinanceCollection({
                           واحد {fa(d.unit)} · {fa(d.months)} ماه
                         </small>
                       </span>
-                      <span className="text-[13px] font-bold text-rose-700">
+                      <span className="text-[13px] font-bold text-danger">
                         {fa(d.amount)}
                         <small className="block text-end font-normal text-muted">تومان</small>
                       </span>
                       <button
-                        className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-brand hover:bg-blue-100"
+                        className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-link hover:bg-info-soft"
                         aria-label={"یادآوری واحد " + fa(d.unit)}
                         onClick={() => {
                           setCopied(false);
@@ -129,7 +129,7 @@ export function FinanceCollection({
           onClose={() => setDialog(null)}
         >
           <div className="p-5">
-            <p className="select-text rounded-xl bg-slate-50 p-4 text-sm leading-8">{reminder}</p>
+            <p className="select-text rounded-xl bg-soft p-4 text-sm leading-8">{reminder}</p>
             <button
               className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-white"
               onClick={async () => {

@@ -91,7 +91,7 @@ export function ContextSelectionDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border border-[var(--line)] bg-white text-ink shadow-2xl backdrop:bg-slate-950/60 sm:inset-0 sm:m-auto sm:max-h-[96dvh] sm:max-w-lg sm:rounded-2xl"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border border-[var(--line)] bg-surface text-ink shadow-2xl backdrop:bg-slate-950/60 sm:inset-0 sm:m-auto sm:max-h-[96dvh] sm:max-w-lg sm:rounded-2xl"
       aria-labelledby="context-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -112,7 +112,7 @@ export function ContextSelectionDialog({
               aria-label="انصراف"
               disabled={selection.isPending}
               onClick={onClose}
-              className="grid size-11 place-items-center rounded-full text-muted hover:bg-slate-100"
+              className="grid size-11 place-items-center rounded-full text-muted hover:bg-soft"
             >
               <X size={20} />
             </button>
@@ -123,7 +123,7 @@ export function ContextSelectionDialog({
           )}
         </div>
         {choices.length > 4 && (
-          <label className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-muted focus-within:border-brand">
+          <label className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-line bg-soft px-3 text-muted focus-within:border-brand">
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
@@ -182,13 +182,13 @@ export function ContextSelectionDialog({
                       }}
                       required
                     />
-                    <span className="hidden size-9 shrink-0 place-items-center rounded-xl bg-[var(--brand-soft)] text-brand min-[360px]:grid">
+                    <span className="hidden size-9 shrink-0 place-items-center rounded-xl bg-[var(--brand-soft)] text-link min-[360px]:grid">
                       <Icon size={19} aria-hidden="true" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col text-sm leading-5 [overflow-wrap:anywhere] [&>span]:text-xs [&>span]:text-muted">
                       <strong>{context.displayName}</strong>
                       {active?.contextCode === context.contextCode && (
-                        <small className="text-emerald-700">هم‌اکنون فعال</small>
+                        <small className="text-success">هم‌اکنون فعال</small>
                       )}
                       <span>{roleLabel(context)}</span>
                     </span>
@@ -212,14 +212,14 @@ export function ContextSelectionDialog({
           {unauthorized ? (
             <a
               href={`${routes.login}?mode=live`}
-              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:var(--surface-soft)] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
             >
               ورود مجدد
             </a>
           ) : contexts.isError ? (
             <button
               type="button"
-              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+              className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:var(--surface-soft)] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
               onClick={() => contexts.refetch()}
               disabled={contexts.isFetching}
             >
@@ -229,7 +229,7 @@ export function ContextSelectionDialog({
             choices.length > 0 && (
               <button
                 type="submit"
-                className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+                className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:var(--surface-soft)] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
                 disabled={
                   !selected || contexts.isFetching || selection.isPending || selection.isSuccess
                 }
@@ -240,7 +240,7 @@ export function ContextSelectionDialog({
             )
           )}
         </div>
-        <div className="flex min-h-11 shrink-0 items-center justify-between border-t border-slate-100 text-xs text-brand">
+        <div className="flex min-h-11 shrink-0 items-center justify-between border-t border-line text-xs text-link">
           <Link
             href={routes.profile}
             aria-label="مشاهده پروفایل حساب کاربری"

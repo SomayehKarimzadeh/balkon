@@ -8,7 +8,7 @@ export type Movement = {
   title: string;
   delta: number;
 };
-const input = "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 px-3 text-base!";
+const input = "min-h-11 w-full min-w-0 rounded-xl border border-line px-3 text-base!";
 const action = "min-h-11 rounded-xl bg-brand px-3 text-sm! font-bold! text-white";
 function parseAmount(value: string) {
   const text = normalizeDigits(value.trim());
@@ -37,7 +37,7 @@ export function ChargePreview({
     shares.push(Math.round((amount * sum) / total) - before);
   }
   return (
-    <details open={expanded} className="mt-3 border-t border-slate-200 pt-3">
+    <details open={expanded} className="mt-3 border-t border-line pt-3">
       <summary className="py-2 font-semibold">محاسبه شارژ آزمایشی</summary>
       <p className="mb-2 text-xs leading-6 text-muted">
         هزینه بین هر {fa(units.length)} واحد، حتی واحدهای خالی، تقسیم می‌شود. این محاسبه بدهی ایجاد
@@ -52,7 +52,7 @@ export function ChargePreview({
         onChange={(e) => setRaw(e.target.value)}
       />
       <select
-        className={input + " my-2 bg-white"}
+        className={input + " my-2 bg-surface"}
         aria-label="روش تقسیم"
         value={area ? "area" : "equal"}
         onChange={(e) => setArea(e.target.value === "area")}
@@ -70,7 +70,7 @@ export function ChargePreview({
           <div className="max-h-48 overflow-auto">
             {units.map((unit, i) => (
               <div
-                className="flex justify-between border-b border-slate-100 py-2 text-sm"
+                className="flex justify-between border-b border-line py-2 text-sm"
                 key={unit.number}
               >
                 <span>
@@ -106,12 +106,12 @@ export function Ledger({
   const label = income ? "دریافت" : "هزینه";
   return (
     <section
-      className="min-w-0 [border:1px_solid_#dce5ef] rounded-[20px] p-5 bg-white text-[color:#193c5b] max-[640px]:p-4"
+      className="min-w-0 [border:1px_solid_var(--line)] rounded-[20px] p-5 bg-surface text-ink max-[640px]:p-4"
       aria-label="عملیات مالی"
     >
       <div className="flex items-center flex-wrap gap-3 justify-between mb-4">
         <h2 className="font-bold">عملیات مالی</h2>
-        <span className="rounded-[8px] [background:#fff5df] text-[color:#79500e] py-1 px-[10px] text-[14px]">
+        <span className="rounded-[8px] [background:var(--warning-soft)] text-warning py-1 px-[10px] text-[14px]">
           آزمایشی · بدون ثبت واقعی
         </span>
       </div>
@@ -126,7 +126,7 @@ export function Ledger({
             disabled={value ? !access.income : !access.expense}
             type="button"
             aria-pressed={income === value && (value ? access.income : access.expense)}
-            className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_#d6e0ec] rounded-[14px] p-4 bg-white text-[color:#193c5b] text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:#f6f9fd] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:#f0f6ff] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
+            className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_var(--line)] rounded-[14px] p-4 bg-surface text-ink text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:var(--surface-soft)] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:var(--surface-soft)] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
             data-tone={value ? "income" : "expense"}
             onClick={() => {
               setIncome(value);
@@ -142,7 +142,7 @@ export function Ledger({
             </span>
             <span className="grid gap-1 min-w-0 [&_strong]:text-[16px] [&_strong]:leading-[1.8]">
               <strong>{value ? "ثبت دریافت" : "ثبت هزینه"}</strong>
-              <span className="text-[14px] leading-[1.8] text-[color:#4b5e73]">
+              <span className="text-[14px] leading-[1.8] text-muted">
                 {income === value && (value ? access.income : access.expense)
                   ? "✓ انتخاب شده"
                   : value
@@ -155,7 +155,7 @@ export function Ledger({
         <button
           type="button"
           disabled={!access.charge}
-          className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_#d6e0ec] rounded-[14px] p-4 bg-white text-[color:#193c5b] text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:#f6f9fd] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:#f0f6ff] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
+          className="[--action-color:#b34a42] [--action-soft:#fff1ef] relative flex items-center gap-3 min-w-0 min-h-[88px] [border:1px_solid_var(--line)] rounded-[14px] p-4 bg-surface text-ink text-start cursor-pointer [&[data-tone=income]]:[--action-color:#18785f] [&[data-tone=income]]:[--action-soft:#eaf8f1] [&[data-tone=charge]]:[--action-color:#90601b] [&[data-tone=charge]]:[--action-soft:#fff6e6] [&:hover:not(:disabled)]:[background:var(--surface-soft)] [&:hover:not(:disabled)]:[border-color:#91aac5] [&[aria-pressed=true]:not(:disabled)]:[border:2px_solid_#285e99] [&[aria-pressed=true]:not(:disabled)]:[background:var(--surface-soft)] [&[aria-pressed=true]:not(:disabled)]:p-[15px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed [&:focus-visible]:[outline:3px_solid_#285e99] [&:focus-visible]:[outline-offset:3px] max-[640px]:min-h-[76px]"
           data-tone="charge"
           onClick={() => setChargeOpen(true)}
           aria-haspopup="dialog"
@@ -165,16 +165,14 @@ export function Ledger({
           </span>
           <span className="grid gap-1 min-w-0 [&_strong]:text-[16px] [&_strong]:leading-[1.8]">
             <strong>محاسبه شارژ</strong>
-            <span className="text-[14px] leading-[1.8] text-[color:#4b5e73]">
-              تقسیم هزینه بین واحدها
-            </span>
+            <span className="text-[14px] leading-[1.8] text-muted">تقسیم هزینه بین واحدها</span>
           </span>
         </button>
       </div>
       {(income ? access.income : access.expense) && (
         <form
           key={label}
-          className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 mt-5 [border-top:1px_solid_#e1e8f0] pt-5 [&_h3]:[grid-column:1_/_-1] [&_h3]:m-0 [&_h3]:font-bold max-[640px]:grid-cols-[minmax(0,_1fr)] max-[640px]:[&_button]:[grid-column:1_/_-1] max-[640px]:[&_p]:[grid-column:1_/_-1]"
+          className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 mt-5 [border-top:1px_solid_var(--line)] pt-5 [&_h3]:[grid-column:1_/_-1] [&_h3]:m-0 [&_h3]:font-bold max-[640px]:grid-cols-[minmax(0,_1fr)] max-[640px]:[&_button]:[grid-column:1_/_-1] max-[640px]:[&_p]:[grid-column:1_/_-1]"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -195,7 +193,7 @@ export function Ledger({
           }}
         >
           <h3>ثبت آزمایشی {label}</h3>
-          <label className="grid gap-2 min-w-0 text-[color:#304c67] text-[16px] [&_input]:min-h-[52px]">
+          <label className="grid gap-2 min-w-0 text-ink text-[16px] [&_input]:min-h-[52px]">
             شرح {label}
             <input
               name="title"
@@ -206,7 +204,7 @@ export function Ledger({
               aria-label={"شرح " + label}
             />
           </label>
-          <label className="grid gap-2 min-w-0 text-[color:#304c67] text-[16px] [&_input]:min-h-[52px]">
+          <label className="grid gap-2 min-w-0 text-ink text-[16px] [&_input]:min-h-[52px]">
             مبلغ (تومان)
             <input
               className={input}
@@ -218,7 +216,7 @@ export function Ledger({
             />
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-700 sm:col-span-2">
+            <p role="alert" className="text-sm text-danger sm:col-span-2">
               {error}
             </p>
           )}
@@ -230,13 +228,13 @@ export function Ledger({
           {entries.map((c, i) => (
             <div
               key={i}
-              className="flex items-center justify-between gap-2 border-b border-slate-100 text-sm [overflow-wrap:anywhere]"
+              className="flex items-center justify-between gap-2 border-b border-line text-sm [overflow-wrap:anywhere]"
             >
               <span>
                 {c.title} · {c.delta > 0 ? "دریافت" : "هزینه"} {fa(Math.abs(c.delta))} تومان
               </span>
               <button
-                className="min-h-11 shrink-0 text-red-700"
+                className="min-h-11 shrink-0 text-danger"
                 onClick={() => update(entries.filter((_, index) => index !== i))}
               >
                 حذف
@@ -261,7 +259,7 @@ export function Ledger({
         <details
           id="dues-list"
           open={initialMode === "debtors"}
-          className="mt-2 border-t border-slate-200 pt-3"
+          className="mt-2 border-t border-line pt-3"
         >
           <summary className="py-2 font-semibold">بدهکاران آزمایشی</summary>
           {debtors.map((d) => (

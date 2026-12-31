@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { displayDate } from "@/lib/display-date";
+import { PersianDateInput } from "@/components/ui/persian-date-input";
 import { amountText, countText, integerAmount } from "@/lib/dashboard-metrics";
 import { ChequeFollowUp, TopChargeDebtors } from "../reports/live-reports";
 const countLabels = new Set([
@@ -276,7 +277,7 @@ export function FinanceSummary({
   return (
     <section
       aria-label="خلاصه مالی"
-      className={`${compact ? "[&_.ui-building-overview-financeGrid]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[480px]:[&_.ui-building-overview-financeGrid]:grid-cols-[minmax(0,_1fr)]" : ""} min-w-0 space-y-3 text-sm text-brand`}
+      className={`${compact ? "[&_.ui-building-overview-financeGrid]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[480px]:[&_.ui-building-overview-financeGrid]:grid-cols-[minmax(0,_1fr)]" : ""} min-w-0 space-y-3 text-sm text-link`}
     >
       <div className="flex flex-wrap items-center justify-between gap-1">
         <h2 className="font-bold">خلاصه مالی · ریال</h2>
@@ -314,10 +315,10 @@ export function FinanceSummary({
           {data.totals.map(([key, value], index) => (
             <div
               key={key}
-              className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_#e1e8f1] rounded-[18px] [background:linear-gradient(145deg,_#fff_65%,_#f8fafd)] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px] ui-building-overview-financeTotal"
+              className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_var(--line)] rounded-[18px] [background:linear-gradient(145deg,_var(--surface)_65%,_var(--surface-soft))] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px] ui-building-overview-financeTotal"
               data-tone={index === 0 || index === 3 ? "green" : "amber"}
             >
-              <dt className="ui-building-overview-label flex items-center gap-[10px] text-[color:#42586f] text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
+              <dt className="ui-building-overview-label flex items-center gap-[10px] text-muted text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
                 <span className="grid place-items-center w-[36px] h-[36px] shrink-0 [border:1px_solid_color-mix(in_srgb,_var(--stat-color)_9%,_transparent)] rounded-[12px] text-[color:var(--stat-color)] [background:var(--stat-soft)]">
                   {index === 1 || index === 2 ? (
                     <BadgeDollarSign size={19} aria-hidden="true" />
@@ -327,16 +328,16 @@ export function FinanceSummary({
                 </span>
                 {key}
               </dt>
-              <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-[color:#193c5b] text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
+              <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-ink text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
                 <bdi>{value}</bdi>
-                <span className="text-[14px] font-normal text-[color:#4b5e73]">ریال</span>
+                <span className="text-[14px] font-normal text-muted">ریال</span>
               </dd>
             </div>
           ))}
         </dl>
       )}
       {data && !error && data.reservedCheques !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-warning-soft p-4 text-warning">
           <span>مبلغ رزروشده برای چک‌ها</span>
           <strong className="text-xl">
             <bdi>{data.reservedCheques}</bdi> ریال
@@ -348,7 +349,7 @@ export function FinanceSummary({
       )}
       <button
         type="button"
-        className="flex items-center justify-center gap-3 min-h-[52px] w-full py-3 px-5 [border:1px_solid_#aebed0] rounded-[12px] bg-white text-[color:#123b63] text-[16px] font-bold cursor-pointer [&:hover]:[background:#edf4ff]"
+        className="flex items-center justify-center gap-3 min-h-[52px] w-full py-3 px-5 [border:1px_solid_var(--line)] rounded-[12px] bg-surface text-ink text-[16px] font-bold cursor-pointer [&:hover]:[background:var(--surface-soft)]"
         aria-expanded={expanded}
         aria-controls={detailsId}
         onClick={() => setExpanded(!expanded)}
@@ -374,21 +375,19 @@ export function FinanceSummary({
                         return (
                           <div
                             key={label}
-                            className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_#e1e8f1] rounded-[18px] [background:linear-gradient(145deg,_#fff_65%,_#f8fafd)] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px]"
+                            className="ui-building-overview-card [&.ui-building-overview-financeTotal]:[grid-column:auto] [--stat-color:#326bc0] [--stat-soft:#edf4ff] flex flex-col justify-between gap-4 min-w-0 min-h-[148px] p-[18px] [border:1px_solid_var(--line)] rounded-[18px] [background:linear-gradient(145deg,_var(--surface)_65%,_var(--surface-soft))] [box-shadow:0_3px_12px_#16365304] [&[data-tone=green]]:[--stat-color:#18866b] [&[data-tone=green]]:[--stat-soft:#eaf7f2] [&[data-tone=violet]]:[--stat-color:#7a60b4] [&[data-tone=violet]]:[--stat-soft:#f3effa] [&[data-tone=amber]]:[--stat-color:#a76c19] [&[data-tone=amber]]:[--stat-soft:#fff6e6] min-[768px]:[grid-column:span_3] max-[480px]:p-[14px] max-[480px]:min-h-[124px]"
                             data-tone={groupTones[index]}
                           >
-                            <dt className="ui-building-overview-label flex items-center gap-[10px] text-[color:#42586f] text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
+                            <dt className="ui-building-overview-label flex items-center gap-[10px] text-muted text-[16px] leading-[1.8] max-[480px]:flex-wrap max-[480px]:gap-2 max-[480px]:text-[15px]">
                               <span className="grid place-items-center w-[36px] h-[36px] shrink-0 [border:1px_solid_color-mix(in_srgb,_var(--stat-color)_9%,_transparent)] rounded-[12px] text-[color:var(--stat-color)] [background:var(--stat-soft)]">
                                 <RowIcon size={19} strokeWidth={1.7} aria-hidden="true" />
                               </span>
                               {label}
                             </dt>
-                            <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-[color:#193c5b] text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
+                            <dd className="flex flex-wrap [align-items:baseline] gap-[7px] text-ink text-[28px] font-extrabold leading-[1.5] tabular-nums m-0 [&_bdi]:min-w-0 [&_bdi]:[overflow-wrap:anywhere] max-[480px]:text-[26px]">
                               <bdi>{value}</bdi>
                               {!countLabels.has(label) && (
-                                <span className="text-[14px] font-normal text-[color:#4b5e73]">
-                                  ریال
-                                </span>
+                                <span className="text-[14px] font-normal text-muted">ریال</span>
                               )}
                             </dd>
                           </div>
@@ -396,12 +395,12 @@ export function FinanceSummary({
                       })}
                     </dl>
                   ) : (
-                    <p className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-muted">
+                    <p className="rounded-xl border border-line bg-surface p-4 text-xs text-muted">
                       امکان‌پذیر نیست
                     </p>
                   )}
                   {group.note && (
-                    <p className="flex items-start gap-[7px] text-[color:#4b5e73] text-[14px] leading-[1.9] px-[3px] [&_svg]:shrink-0 [&_svg]:mt-[3px] mt-2">
+                    <p className="flex items-start gap-[7px] text-muted text-[14px] leading-[1.9] px-[3px] [&_svg]:shrink-0 [&_svg]:mt-[3px] mt-2">
                       <CircleHelp size={14} aria-hidden="true" />
                       <span>{group.note}</span>
                     </p>
@@ -429,20 +428,11 @@ export function FinanceSummary({
               else setRange(params.toString());
             }}
           >
-            {["fromDate", "toDate"].map((key, i) => (
-              <label className="min-w-0 text-xs" key={key}>
-                {i ? "پایان" : "شروع"} (میلادی)
-                <input
-                  type="date"
-                  name={key}
-                  dir="ltr"
-                  className="block min-h-11 w-full min-w-0 rounded-xl border border-slate-200 px-1"
-                />
-              </label>
-            ))}
+            <PersianDateInput name="fromDate" label="شروع" />
+            <PersianDateInput name="toDate" label="پایان" />
             <button
               disabled={isFetching}
-              className="col-span-2 min-h-11 rounded-xl bg-brand text-white sm:col-span-1"
+              className="col-span-2 min-h-11 rounded-xl bg-brand text-white sm:col-span-1 sm:self-center"
             >
               نمایش گزارش
             </button>
@@ -520,11 +510,11 @@ function AccountBalances({ query }: { query: string }) {
     );
   }
   const btn =
-    "min-h-11 rounded-xl border border-slate-200 px-3 text-xs! disabled:opacity-50 aria-pressed:bg-brand aria-pressed:text-white";
+    "min-h-11 rounded-xl border border-line px-3 text-xs! disabled:opacity-50 aria-pressed:bg-brand aria-pressed:text-white";
   return (
-    <section aria-label="گردش حساب‌ها" className="mt-3 border-t border-slate-200 pt-2">
+    <section aria-label="گردش حساب‌ها" className="mt-3 border-t border-line pt-2">
       <button
-        className="min-h-11 w-full rounded-xl bg-blue-50 font-bold text-brand"
+        className="min-h-11 w-full rounded-xl bg-info-soft font-bold text-link"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -565,13 +555,13 @@ function AccountBalances({ query }: { query: string }) {
           )}
           {data && !error && (
             <>
-              <div className="my-2 rounded-xl bg-teal-50 p-3">
+              <div className="my-2 rounded-xl bg-success-soft p-3">
                 <h3 className="mb-2 font-bold">
                   جمع {count(data.summary.accountCount)} حساب · ریال
                 </h3>
                 <p className="mb-2 text-xs">
-                  {data.fromDate ? <bdi>{data.fromDate}</bdi> : "از ابتدا"} تا{" "}
-                  <bdi>{data.toDate}</bdi>
+                  {data.fromDate ? <bdi>{displayDate(data.fromDate)}</bdi> : "از ابتدا"} تا{" "}
+                  <bdi>{displayDate(data.toDate)}</bdi>
                 </p>
                 {amounts(data.summary, true)}
               </div>
@@ -582,7 +572,7 @@ function AccountBalances({ query }: { query: string }) {
                 {data.accounts.map((row, i) => {
                   const title = row.accountName ?? row.name ?? row.title;
                   return (
-                    <article key={i} className="border-b border-slate-100 py-3">
+                    <article key={i} className="border-b border-line py-3">
                       <h4 className="mb-2 font-bold [overflow-wrap:anywhere]">
                         {typeof title === "string" && title
                           ? title

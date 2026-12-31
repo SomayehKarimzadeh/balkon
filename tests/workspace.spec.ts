@@ -73,18 +73,28 @@ test("manager shortcuts open the matching section and drafts send no financial r
   expect(await (await request.get(`${mockUrl}/_test/requests`)).json()).toEqual([]);
 });
 
-test("setup supports CSV download, file validation, preview and keyboard dismissal", async ({
+test("setup supports sample download, file validation, backend review and keyboard dismissal", async ({
   page,
 }) => {
-  await page.goto("/demo/manager");
+  await page.request.post(`${mockUrl}/_test/tier/bronze`);
+  await page.context().addCookies([
+    {
+      name: "balkon_token",
+      value: "test-otp-token",
+      url: "http://127.0.0.1:3100",
+      httpOnly: true,
+    },
+  ]);
+  await page.request.post("/api/contexts/select", { data: { contextCode: "ctx_test_management" } });
+  await page.goto("/app/manager");
   const trigger = page
-    .getByRole("button", { name: /راه‌اندازی سریع ساختمان/ })
+    .getByRole("button", { name: /اطلاعات ساختمان را یک‌جا وارد کنید/ })
     .filter({ visible: true });
   await trigger.click();
   const dialog = page.getByRole("dialog");
   const downloadPromise = page.waitForEvent("download");
-  await dialog.getByRole("link", { name: "دانلود فایل نمونه" }).click();
-  expect((await downloadPromise).suggestedFilename()).toBe("building-template.csv");
+  await dialog.getByRole("button", { name: "دانلود فایل نمونه" }).click();
+  expect((await downloadPromise).suggestedFilename()).toBe("residents-template.csv");
   const input = dialog.getByLabel("فایل اطلاعات ساختمان");
   await input.setInputFiles({ name: "bad.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
   await expect(dialog.getByRole("alert")).toContainText("فایل CSV یا اکسل انتخاب کنید");
@@ -93,10 +103,8 @@ test("setup supports CSV download, file validation, preview and keyboard dismiss
     mimeType: "text/csv",
     buffer: Buffer.from('\uFEFFنام,واحد\r\n"ساختمان، الماس",3\r\n"نام ""نمونه""",5'),
   });
-  await dialog.getByRole("button", { name: "پیش‌نمایش اطلاعات", exact: true }).click();
-  await expect(dialog.getByRole("cell", { name: "ساختمان، الماس", exact: true })).toBeVisible();
-  await expect(dialog.getByRole("cell", { name: 'نام "نمونه"', exact: true })).toBeVisible();
-  await expect(dialog.getByRole("status")).toContainText("اطلاعات در سرور ثبت نمی‌شود");
+  await dialog.getByRole("button", { name: "ارسال و بررسی فایل", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "فایل بررسی شد" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();

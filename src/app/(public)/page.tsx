@@ -5,9 +5,6 @@ import { About } from "@/features/landing/about/about";
 import { DemoBanner } from "@/features/landing/demo/demo-banner";
 import { Faq } from "@/features/landing/faq/faq";
 import { BuildingInquiry } from "@/features/landing/inquiry/building-inquiry";
-import { redirect } from "next/navigation";
-import { restoreSession } from "@/services/server/contexts.service";
-import { routes } from "@/config/routes";
 
 const image = "/icons/icon-512.png";
 export const metadata: Metadata = site.url
@@ -40,12 +37,7 @@ const website = site.url && {
   description: site.description,
 };
 
-export default async function Home() {
-  const session = await restoreSession();
-  const mode = session?.selection?.selectedContext.mode;
-  if (mode === "MANAGEMENT" || mode === "RESIDENT")
-    redirect(routes.panel(mode === "MANAGEMENT" ? "manager" : "resident"));
-  if (session) redirect("/login?mode=live");
+export default function Home() {
   return (
     <main id="main-content">
       {website && (

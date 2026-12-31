@@ -1,6 +1,7 @@
 "use client";
 import { FinanceSummary } from "../finance/finance-summary";
 import { HomeDashboard } from "../home/home-dashboard";
+import { BuildingWorkspace } from "../building/building-workspace";
 import { BuildingLineArt } from "../shared/building-line-art";
 import { OpenRequests } from "../reports/live-reports";
 import { SetupEntry } from "../setup/setup-entry";
@@ -8,6 +9,7 @@ import { ManagerOverview, type PanelTicket, type Destination } from "../home/man
 import { Ledger, type Movement } from "../finance/trial-ledger";
 import Link from "next/link";
 import { Brand } from "@/components/layout/brand";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { panelAccess } from "./panel-access";
 import { PlanFeatures } from "../more/plan-features";
 import { useEffect, useRef, useState } from "react";
@@ -22,23 +24,15 @@ import {
   ChevronDown,
   UserRound,
   ArrowLeft,
-  Search,
   Check,
   LockKeyhole,
+  Globe2,
 } from "lucide-react";
 import { ContextSelectionDialog } from "@/features/auth/contexts/context-selection-dialog";
 import { LogoutButton } from "@/features/auth/logout/logout-dialog";
-import { normalizeDigits } from "@/features/auth/shared/validation";
 import { routes } from "@/config/routes";
 import { roleLabel, type SelectedContext } from "@/types/building-context";
-import {
-  building,
-  residents,
-  units,
-  notices,
-  formatNumber as fa,
-  debtors,
-} from "../demo/demo-data";
+import { building, residents, notices, formatNumber as fa, debtors } from "../demo/demo-data";
 const sections = [
   { key: "home", title: "خانه", icon: House },
   { key: "building", title: "ساختمان", icon: Building2 },
@@ -47,10 +41,10 @@ const sections = [
   { key: "more", title: "بیشتر", icon: Ellipsis },
 ] as const;
 type Tab = (typeof sections)[number]["key"];
-const box = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm";
+const box = "rounded-2xl border border-line bg-surface p-4 shadow-sm";
 const primary =
   "flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm! font-semibold! text-white hover:bg-slate-800 disabled:opacity-50";
-const field = "w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base!";
+const field = "w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-base!";
 export function AccountPanel({
   data,
   children,
@@ -139,7 +133,6 @@ function PanelWorkspace({
     });
   }
   const [posts, setPosts] = useState(notices.map((n) => ({ title: n.title, text: n.text })));
-  const [search, setSearch] = useState("");
   const menu = sections
     .map((item, i) => {
       const entry = data.navigation?.find((n) => n.key === item.key);
@@ -167,9 +160,6 @@ function PanelWorkspace({
     : paid
       ? 0
       : residents.tenant.debt;
-  const unitList = units.filter((u) =>
-    [String(u.number), u.name].join(" ").includes(normalizeDigits(search.trim())),
-  );
   const access = <PlanFeatures data={data} access={permissions} />;
   const summary = (
     <div className="rounded-2xl bg-gradient-to-bl from-[#184971] to-[#09233f] p-4 text-white shadow-sm sm:p-[18px]">
@@ -182,7 +172,7 @@ function PanelWorkspace({
       </p>
       {current === "home" ? (
         <button
-          className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm! font-bold! text-brand"
+          className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-surface text-sm! font-bold! text-link"
           onClick={() => setTab("finance")}
         >
           {manager ? "ثبت هزینه یا دریافت" : "مشاهده صورت‌حساب"}
@@ -200,11 +190,11 @@ function PanelWorkspace({
   return (
     <div
       dir="rtl"
-      className="text-[16px] leading-[1.9] [--muted:#4b5e73] [&_:is(p,_label,_small,_time,_summary,_dt)]:text-[max(14px,_0.875rem)] [&_:is(p,_label,_small,_time,_summary,_dt)]:leading-[1.9] [&_:is(button,_input,_select,_summary)]:min-h-[48px] [&_:is(button,_input,_select,_summary)]:text-[15px]! [&_button]:whitespace-normal [&_:is(button,_a,_input,_select,_summary):focus-visible]:[outline:3px_solid_#185bb0] [&_:is(button,_a,_input,_select,_summary):focus-visible]:[outline-offset:3px] [&_h1]:text-[22px]! [&_h2]:text-[16px]! [&_h2]:leading-[1.75]! [&_h3]:text-[16px] [&_dt]:text-[16px] [&_main]:gap-y-3! [&_.text-xs]:text-[14px] [&_.text-muted]:text-[14px] [&_small]:text-[14px] [&_nav_a]:min-h-[52px] [&_nav_button]:min-h-[52px] max-[480px]:[&_h1]:text-[20px]! max-[480px]:[&_header_>_div]:flex-wrap min-h-dvh bg-[#f1f3f7] lg:ps-60 text-ink [--border:#e4e9ef] [--secondary:#586b80] [--positive:#148264] [--negative:#aa3030]"
+      className="text-[16px] leading-[1.9] [&_:is(p,_label,_small,_time,_summary,_dt)]:text-[max(14px,_0.875rem)] [&_:is(p,_label,_small,_time,_summary,_dt)]:leading-[1.9] [&_:is(button,_input,_select,_summary)]:min-h-[48px] [&_:is(button,_input,_select,_summary)]:text-[15px]! [&_button]:whitespace-normal [&_:is(button,_a,_input,_select,_summary):focus-visible]:[outline:3px_solid_#185bb0] [&_:is(button,_a,_input,_select,_summary):focus-visible]:[outline-offset:3px] [&_h1]:text-[22px]! [&_h2]:text-[16px]! [&_h2]:leading-[1.75]! [&_h3]:text-[16px] [&_dt]:text-[16px] [&_main]:gap-y-3! [&_.text-xs]:text-[14px] [&_.text-muted]:text-[14px] [&_small]:text-[14px] [&_nav_a]:min-h-[52px] [&_nav_button]:min-h-[52px] max-[480px]:[&_h1]:text-[20px]! max-[480px]:[&_header_>_div]:flex-wrap min-h-dvh bg-canvas lg:ps-60 text-ink [--border:var(--line)] [--secondary:var(--muted)] [--positive:var(--success)] [--negative:var(--danger)]"
     >
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-3 py-2 sm:px-6 sm:py-3">
-          <div className="flex shrink-0 items-center border-e border-slate-200 pe-2 sm:me-2 sm:pe-5 [&_.brand-mark]:h-12! [&_.brand-mark_img]:h-12! [&_.brand-name]:text-2xl! max-sm:[&_.brand-name]:text-xl! max-sm:[&_.brand-name_>_span]:hidden!">
+          <div className="flex shrink-0 items-center border-e border-line pe-2 sm:me-2 sm:pe-5 [&_.brand-mark]:h-12! [&_.brand-mark_img]:h-12! [&_.brand-name]:text-2xl! max-sm:[&_.brand-name]:text-xl! max-sm:[&_.brand-name_>_span]:hidden!">
             <Brand />
           </div>
           <button
@@ -212,18 +202,18 @@ function PanelWorkspace({
             aria-label="تغییر ساختمان و نقش"
             title={data.selectedContext.displayName}
             onClick={() => setPicker(true)}
-            className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 px-2 py-1 text-start hover:bg-slate-50 lg:max-w-sm lg:gap-3 lg:px-4 lg:py-2"
+            className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line px-2 py-1 text-start hover:bg-soft lg:max-w-sm lg:gap-3 lg:px-4 lg:py-2"
           >
             <Building2
               size={20}
-              className="hidden shrink-0 text-brand lg:block"
+              className="hidden shrink-0 text-link lg:block"
               aria-hidden="true"
             />
             <span className="min-w-0 flex-1">
               <strong className="line-clamp-1 text-sm leading-5 [overflow-wrap:anywhere]">
                 {data.selectedContext.displayName}
               </strong>
-              <span className="hidden text-sm leading-6 text-slate-500 lg:block">
+              <span className="hidden text-sm leading-6 text-muted lg:block">
                 {roleLabel(data.selectedContext)} · تغییر ساختمان یا نقش
               </span>
             </span>
@@ -244,16 +234,17 @@ function PanelWorkspace({
           {manager && can("tickets") && (
             <button
               aria-label="مشاهده درخواست‌ها"
-              className="relative grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-brand hover:bg-slate-50"
+              className="relative hidden size-11 shrink-0 place-items-center rounded-xl border border-line text-link hover:bg-soft sm:grid"
               onClick={() => go("tickets")}
             >
               <Bell size={19} />
             </button>
           )}
+          <ThemeToggle />
           <Link
             href={routes.profile}
             aria-label="مشاهده پروفایل حساب کاربری"
-            className="hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-slate-100 px-2 text-sm text-brand sm:flex"
+            className="hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-soft px-2 text-sm text-link sm:flex"
           >
             <UserRound size={20} />
             <span className="hidden sm:block">{data.person?.displayName || "پروفایل"}</span>
@@ -274,21 +265,23 @@ function PanelWorkspace({
         <div
           className={
             overview
-              ? "hidden items-center justify-between gap-2 lg:flex"
+              ? "hidden items-center justify-end gap-2 lg:flex"
               : "flex items-center justify-between gap-2"
           }
         >
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-            <h1 className="text-base font-extrabold sm:text-lg">
-              {overview
-                ? "امروز در ساختمان"
-                : menu.find((n) => n.key === current)?.title || "حساب من"}
-            </h1>
-          </div>
+          {overview ? (
+            <h1 className="sr-only">خانه مدیریت ساختمان</h1>
+          ) : (
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+              <h1 className="text-base font-extrabold sm:text-lg">
+                {menu.find((n) => n.key === current)?.title || "حساب من"}
+              </h1>
+            </div>
+          )}
           {current === "home" && can("more") && (
             <button
               onClick={() => setTab("more")}
-              className="min-h-11 shrink-0 rounded-xl border border-slate-200 bg-white px-3 text-xs! font-bold! text-brand"
+              className="min-h-11 shrink-0 rounded-xl border border-line bg-surface px-3 text-xs! font-bold! text-link"
             >
               طرح {permissions.planName}
             </button>
@@ -301,19 +294,24 @@ function PanelWorkspace({
             canViewCheques={permissions.chequeList}
           />
         )}
-        {manager && current === "home" && !overview && <SetupEntry />}
+        {manager && current === "home" && !overview && (
+          <SetupEntry
+            canImport={permissions.importUnits}
+            contextCode={data.selectedContext.contextCode}
+          />
+        )}
         {!overview &&
           ((!manager && (current === "finance" || current === "tickets")) ||
-            (current === "building" && permissions.buildingDetails) ||
             (current === "home" &&
               menu.some((n) => n.enabled && !["home", "more"].includes(n.key)))) && (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">
+            <p className="rounded-xl bg-warning-soft px-3 py-2 text-xs leading-6 text-warning">
               <b>آزمایشی</b> · این اطلاعات نمونه‌اند. با تازه‌کردن صفحه، تغییرات پاک می‌شوند.
             </p>
           )}
         {overview && (
           <>
             <ManagerOverview
+              contextCode={data.selectedContext.contextCode}
               dashboard={
                 <HomeDashboard
                   contextCode={data.selectedContext.contextCode}
@@ -324,11 +322,16 @@ function PanelWorkspace({
                   onNavigate={go}
                 />
               }
-              setup={<SetupEntry />}
+              setup={
+                <SetupEntry
+                  canImport={permissions.importUnits}
+                  contextCode={data.selectedContext.contextCode}
+                />
+              }
               finance={can("finance")}
               access={permissions}
               requests={
-                <details className="rounded-2xl border border-slate-200 bg-white p-4">
+                <details className="rounded-2xl border border-line bg-surface p-4">
                   <summary className="min-h-12 cursor-pointer font-semibold">
                     جزئیات درخواست‌های باز
                   </summary>
@@ -360,7 +363,7 @@ function PanelWorkspace({
                         box + " flex min-h-20 flex-col items-start gap-1 text-sm! font-bold!"
                       }
                     >
-                      <n.icon size={20} className="text-brand" />
+                      <n.icon size={20} className="text-link" />
                       {n.key === "building"
                         ? manager
                           ? permissions.buildingDetails
@@ -406,58 +409,35 @@ function PanelWorkspace({
             )}
           </>
         )}
-        {manager && current === "building" && buildingStats}
-        {current === "building" && permissions.buildingDetails && (
-          <>
-            <section className={box}>
-              <h2 className="mb-2 font-bold">تابلوی اعلانات آزمایشی</h2>
-              {manager && (
-                <Entry
-                  label="افزودن اطلاعیه"
-                  save={(title) => setPosts([{ title, text: "" }, ...posts])}
-                />
-              )}
-              {posts.map((n, i) => (
-                <details
-                  key={i + n.title}
-                  className="border-t border-slate-100 py-3 text-sm [overflow-wrap:anywhere]"
-                >
-                  <summary className="font-semibold">{n.title}</summary>
-                  <p className="mt-2 text-muted">
-                    {n.text || "این اطلاعیه فقط در نسخهٔ آزمایشی دیده می‌شود."}
-                  </p>
-                </details>
-              ))}
-            </section>
-            {manager && permissions.unitDetails && (
-              <section id="unit-list" className={box}>
-                <h2 className="font-bold">فهرست واحدها · {fa(unitList.length)}</h2>
-                <label className="my-2 flex items-center gap-2">
-                  <Search size={18} />
-                  <input
-                    type="search"
-                    aria-label="نام ساکن یا شماره واحد"
-                    placeholder="نام ساکن یا شماره واحد"
-                    className={field}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+        {current === "building" && (
+          <BuildingWorkspace
+            contextCode={data.selectedContext.contextCode}
+            access={permissions}
+            statistics={manager ? buildingStats : null}
+          >
+            {permissions.buildingDetails && (
+              <section className={box}>
+                <h2 className="mb-2 font-bold">تابلوی اعلانات آزمایشی</h2>
+                {manager && (
+                  <Entry
+                    label="افزودن اطلاعیه"
+                    save={(title) => setPosts([{ title, text: "" }, ...posts])}
                   />
-                </label>
-                <div className="max-h-60 overflow-y-auto">
-                  {unitList.map((u) => (
-                    <div
-                      key={u.number}
-                      className="flex justify-between border-b border-slate-100 py-2 text-sm"
-                    >
-                      <span>واحد {fa(u.number)}</span>
-                      <span>{u.name || u.occupancy}</span>
-                    </div>
-                  ))}
-                  {!unitList.length && <p>واحدی پیدا نشد. نام ساکن یا شماره واحد را بررسی کنید.</p>}
-                </div>
+                )}
+                {posts.map((n, i) => (
+                  <details
+                    key={i + n.title}
+                    className="border-t border-line py-3 text-sm [overflow-wrap:anywhere]"
+                  >
+                    <summary className="font-semibold">{n.title}</summary>
+                    <p className="mt-2 text-muted">
+                      {n.text || "این اطلاعیه فقط در نسخهٔ آزمایشی دیده می‌شود."}
+                    </p>
+                  </details>
+                ))}
               </section>
             )}
-          </>
+          </BuildingWorkspace>
         )}
         {manager && current === "tickets" && (
           <OpenRequests
@@ -477,13 +457,13 @@ function PanelWorkspace({
                 key={i}
                 id={"request-" + i}
                 className={
-                  "flex items-center justify-between gap-2 border-t border-slate-100 py-3 text-sm " +
-                  (i === ticketIndex ? "rounded-lg bg-blue-50 px-2" : "")
+                  "flex items-center justify-between gap-2 border-t border-line py-3 text-sm " +
+                  (i === ticketIndex ? "rounded-lg bg-info-soft px-2" : "")
                 }
               >
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                   {ticket.title}
-                  <p className={ticket.done ? "text-emerald-700" : "text-amber-800"}>
+                  <p className={ticket.done ? "text-success" : "text-warning"}>
                     {ticket.done
                       ? "رسیدگی شد"
                       : (ticket.urgent ? "فوری · " : "") + (ticket.status || "باز")}{" "}
@@ -492,7 +472,7 @@ function PanelWorkspace({
                 </div>
                 {manager && (
                   <button
-                    className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-slate-100 px-2 text-xs!"
+                    className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-soft px-2 text-xs!"
                     onClick={() =>
                       setTickets(tickets.map((t, j) => (i === j ? { ...t, done: !t.done } : t)))
                     }
@@ -509,18 +489,26 @@ function PanelWorkspace({
           <div className="grid grid-cols-[minmax(0,_1fr)] [align-items:start] gap-5 [&_:is(button,_a):focus-visible]:[outline:3px_solid_#285e99] [&_:is(button,_a):focus-visible]:[outline-offset:3px] min-[1024px]:grid-cols-[minmax(0,_1.5fr)_minmax(280px,_1fr)]">
             {access}
             <section
-              className="min-w-0 [border:1px_solid_#dce5ef] rounded-[20px] bg-white p-6 text-[color:#193c5b] max-[480px]:py-[18px] max-[480px]:px-4 max-[480px]:rounded-[16px] [&_h2]:mb-4"
+              className="min-w-0 [border:1px_solid_var(--line)] rounded-[20px] bg-surface p-6 text-ink max-[480px]:py-[18px] max-[480px]:px-4 max-[480px]:rounded-[16px] [&_h2]:mb-4"
               aria-label="تنظیمات حساب"
             >
               <h2 className="font-bold">حساب کاربری</h2>
               <Link
-                className="flex items-center gap-3 min-h-[84px] [border-block-end:1px_solid_#e8edf4] py-4 px-0 w-full text-start text-[color:#193c5b] [background:transparent] cursor-pointer [&:hover]:[background:#f7faff]"
+                href={routes.home}
+                className="flex min-h-16 items-center gap-3 border-b border-line py-3 text-base font-semibold text-link hover:bg-soft"
+              >
+                <Globe2 size={22} className="shrink-0" aria-hidden="true" />
+                <span className="flex-1">مشاهده سایت</span>
+                <ArrowLeft size={18} aria-hidden="true" />
+              </Link>
+              <Link
+                className="flex items-center gap-3 min-h-[84px] [border-block-end:1px_solid_#e8edf4] py-4 px-0 w-full text-start text-ink [background:transparent] cursor-pointer [&:hover]:[background:var(--surface-soft)]"
                 href={routes.profile}
               >
-                <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] [background:#edf4fc] text-[color:#285d94]">
+                <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] [background:var(--surface-soft)] text-muted">
                   <UserRound size={22} aria-hidden="true" />
                 </span>
-                <span className="flex-1 min-w-0 [&_strong]:block [&_strong]:text-[16px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:#52667b] [&_small]:leading-[1.8]">
+                <span className="flex-1 min-w-0 [&_strong]:block [&_strong]:text-[16px] [&_small]:block [&_small]:mt-1 [&_small]:text-muted [&_small]:leading-[1.8]">
                   <strong>پروفایل من</strong>
                   <small>مشاهده و ویرایش اطلاعات شخصی</small>
                 </span>
@@ -528,20 +516,20 @@ function PanelWorkspace({
               </Link>
               <button
                 type="button"
-                className="flex items-center gap-3 min-h-[84px] [border-block-end:1px_solid_#e8edf4] py-4 px-0 w-full text-start text-[color:#193c5b] [background:transparent] cursor-pointer [&:hover]:[background:#f7faff]"
+                className="flex items-center gap-3 min-h-[84px] [border-block-end:1px_solid_#e8edf4] py-4 px-0 w-full text-start text-ink [background:transparent] cursor-pointer [&:hover]:[background:var(--surface-soft)]"
                 onClick={() => setPicker(true)}
                 aria-haspopup="dialog"
               >
-                <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] [background:#edf4fc] text-[color:#285d94]">
+                <span className="grid place-items-center w-[42px] h-[42px] shrink-0 rounded-[12px] [background:var(--surface-soft)] text-muted">
                   <Building2 size={22} aria-hidden="true" />
                 </span>
-                <span className="flex-1 min-w-0 [&_strong]:block [&_strong]:text-[16px] [&_small]:block [&_small]:mt-1 [&_small]:text-[color:#52667b] [&_small]:leading-[1.8]">
+                <span className="flex-1 min-w-0 [&_strong]:block [&_strong]:text-[16px] [&_small]:block [&_small]:mt-1 [&_small]:text-muted [&_small]:leading-[1.8]">
                   <strong>تغییر ساختمان یا نقش</strong>
                   <small>انتخاب ساختمان و مسئولیت فعال</small>
                 </span>
                 <ArrowLeft size={18} aria-hidden="true" />
               </button>
-              <div className="mt-5 [&_button]:flex [&_button]:justify-center [&_button]:gap-2 [&_button]:w-full [&_button]:min-h-[48px] [&_button]:p-3! [&_button]:[border:1px_solid_#edc7c7] [&_button]:rounded-[12px] [&_button]:[background:#fff8f8] [&_button]:text-[color:#a42e2e]">
+              <div className="mt-5 [&_button]:flex [&_button]:justify-center [&_button]:gap-2 [&_button]:w-full [&_button]:min-h-[48px] [&_button]:p-3! [&_button]:[border:1px_solid_var(--line)] [&_button]:rounded-[12px] [&_button]:[background:var(--surface-soft)] [&_button]:text-danger">
                 <LogoutButton />
               </div>
             </section>
@@ -551,7 +539,7 @@ function PanelWorkspace({
       {menu.length > 0 && (
         <nav
           aria-label="منوی پنل"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:inset-x-auto lg:start-0 lg:top-0 lg:w-60 lg:border-t-0 lg:bg-[#091e31] lg:text-white"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_#102b4610] lg:inset-x-auto lg:start-0 lg:top-0 lg:w-60 lg:border-t-0 lg:bg-[#091e31] lg:text-white lg:shadow-none"
         >
           <div className="relative mx-auto flex max-w-4xl gap-1 p-1.5 lg:h-full lg:flex-col lg:gap-2 lg:px-4 lg:py-7">
             {menu.map((n) => (
@@ -560,7 +548,7 @@ function PanelWorkspace({
                 aria-haspopup={n.enabled ? undefined : "dialog"}
                 title={n.enabled ? undefined : "مشاهدهٔ پیش‌نمایش"}
                 aria-current={current === n.key ? "page" : undefined}
-                className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-sm! text-slate-600 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-[#fff0d9] aria-[current=page]:font-bold! aria-[current=page]:text-[#102b46] lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-slate-200 lg:hover:bg-white/10 lg:aria-[current=page]:bg-[#fff0d9] lg:aria-[current=page]:text-[#102b46]"
+                className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-sm! text-muted hover:bg-soft focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-selected aria-[current=page]:font-bold! aria-[current=page]:text-ink aria-[current=page]:shadow-[0_3px_10px_#102b4614] lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-slate-200 lg:hover:bg-white/10 lg:aria-[current=page]:bg-selected lg:aria-[current=page]:text-ink"
                 onClick={() => {
                   if (!n.enabled) {
                     setPreview(n.key);
@@ -578,7 +566,7 @@ function PanelWorkspace({
                     <LockKeyhole
                       aria-hidden="true"
                       size={14}
-                      className="absolute -end-2 -top-1 rounded-full bg-amber-100 p-0.5 text-amber-900 ring-1 ring-white"
+                      className="absolute -end-2 -top-1 rounded-full bg-warning-soft p-0.5 text-warning ring-1 ring-white"
                     />
                   )}
                 </span>
@@ -587,6 +575,13 @@ function PanelWorkspace({
                 </span>
               </button>
             ))}
+            <Link
+              href={routes.home}
+              className="mt-3 hidden min-h-12 items-center gap-3 rounded-xl border border-white/20 px-4 text-base font-semibold text-slate-200 hover:bg-white/10 lg:flex"
+            >
+              <Globe2 size={19} className="shrink-0" aria-hidden="true" />
+              مشاهده سایت
+            </Link>
             <BuildingLineArt className="pointer-events-none absolute bottom-5 left-0 hidden w-full px-2 text-[#f4dfb9]/70 lg:block" />
           </div>
         </nav>
@@ -690,15 +685,15 @@ function SectionPreview({
       ref={ref}
       aria-labelledby="preview-title"
       onCancel={close}
-      className="fixed inset-0 m-auto mb-0 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 text-brand shadow-xl backdrop:bg-slate-950/40 sm:mb-auto sm:rounded-3xl"
+      className="fixed inset-0 m-auto mb-0 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-5 text-link shadow-xl backdrop:bg-slate-950/40 sm:mb-auto sm:rounded-3xl"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="preview-title" className="text-lg font-bold">
           {title}
         </h2>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs">پیش‌نمایش آزمایشی</span>
+        <span className="rounded-full bg-info-soft px-3 py-1 text-xs">پیش‌نمایش آزمایشی</span>
       </div>
-      <ul className="my-4 divide-y divide-slate-200 rounded-2xl bg-slate-50 px-3 text-sm">
+      <ul className="my-4 divide-y divide-line rounded-2xl bg-soft px-3 text-sm">
         {rows.map(([label, value]) => (
           <li key={label} className="flex items-center justify-between gap-3 py-3">
             <span>{label}</span>
@@ -707,7 +702,7 @@ function SectionPreview({
         ))}
       </ul>
       <p className="flex items-start gap-2 text-sm leading-6">
-        <LockKeyhole size={16} className="mt-1 shrink-0 text-amber-700" />
+        <LockKeyhole size={16} className="mt-1 shrink-0 text-warning" />
         این بخش برای نقش و اشتراک فعلی شما فعال نیست.
       </p>
       <div className="mt-4 flex gap-2">
@@ -716,7 +711,7 @@ function SectionPreview({
             بررسی اشتراک
           </button>
         )}
-        <button className="min-h-11 flex-1 rounded-xl border border-slate-200" onClick={close}>
+        <button className="min-h-11 flex-1 rounded-xl border border-line" onClick={close}>
           بستن
         </button>
       </div>

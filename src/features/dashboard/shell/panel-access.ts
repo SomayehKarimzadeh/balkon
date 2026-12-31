@@ -50,6 +50,7 @@ export function panelAccess(data: SelectedContext, now: number) {
   }
   const building = nav("building");
   const buildingDetails = allowed("building.details", "basic");
+  const additionalBuildingDetailsPlan = active && ["BRONZE", "SILVER", "GOLD"].includes(plan ?? "");
   const finance = allowed("finance.base");
   const tickets = allowed("ticket");
   const permission = (key: string) =>
@@ -66,12 +67,18 @@ export function panelAccess(data: SelectedContext, now: number) {
     allowed,
     building,
     buildingDetails,
+    buildingSchematic: allowed("building.details", "schematic"),
+    additionalBuildingDetailsPlan,
+    additionalBuildingDetails:
+      additionalBuildingDetailsPlan && allowed("building.details", "details"),
     finance,
     tickets,
     ticketList: tickets && permission("ticket.view_any") !== false,
     chequeList: finance && permission("cheque.view") !== false,
     unitDetails,
-    importUnits: buildingDetails && allowed("manage_tools", "bld_excel_import"),
+    // The imports API authorizes this workflow directly; menu feature metadata
+    // is not its permission contract.
+    importUnits: data.selectedContext.mode === "MANAGEMENT",
     expense: finance && allowed("finance.base", "expenses_basic"),
     income: finance && allowed("finance.base", "income_basic"),
     charge: finance && allowed("finance.base", "charges_fixed"),

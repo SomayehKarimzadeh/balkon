@@ -1,0 +1,9 @@
+import { PageLoading } from "@/components/ui/page-loading";
+
+export default function PublicLoading() {
+  return (
+    <main id="main-content">
+      <PageLoading />
+    </main>
+  );
+}

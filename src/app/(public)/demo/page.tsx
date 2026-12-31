@@ -19,7 +19,7 @@ export default function DemoPage() {
         <h1>یک نگاه از نزدیک.</h1>
         <p>بین بخش‌ها جابه‌جا شوید و با محیط پیشنهادی سامانه آشنا شوید.</p>
       </div>
-      <div className="demo-disclaimer max-w-[880px] py-[14px] px-5 my-7 mx-auto [border:1px_solid_#eadbb8] [background:#fff9ec] rounded-[9px] text-[12px] text-[color:#75591f] max-[521px]:text-[11px] max-[521px]:py-[13px] max-[521px]:px-[15px]">
+      <div className="demo-disclaimer max-w-[880px] py-[14px] px-5 my-7 mx-auto [border:1px_solid_var(--line)] [background:var(--surface-soft)] rounded-[9px] text-[12px] text-warning max-[521px]:text-[11px] max-[521px]:py-[13px] max-[521px]:px-[15px]">
         این محیط صرفاً نمایشی است؛ اطلاعات ساختگی‌اند و ثبت اطلاعات، ورود واقعی و عملیات مالی فعال
         نیست.
       </div>

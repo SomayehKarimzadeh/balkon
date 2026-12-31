@@ -25,7 +25,7 @@ export function RoleSelectionDialog({ onConfirm }: RoleSelectionDialogProps) {
   return (
     <dialog
       ref={dialogRef}
-      className="w-[min(490px,_calc(100%_-_32px))] max-h-[calc(100dvh_-_40px)] m-auto p-0 overflow-y-auto bg-white text-ink [border:1px_solid_var(--line)] rounded-[18px] [box-shadow:0_25px_80px_#09233f25] [&::backdrop]:[background:#061b32a6]"
+      className="w-[min(490px,_calc(100%_-_32px))] max-h-[calc(100dvh_-_40px)] m-auto p-0 overflow-y-auto bg-surface text-ink [border:1px_solid_var(--line)] rounded-[18px] [box-shadow:0_25px_80px_#09233f25] [&::backdrop]:[background:#061b32a6]"
       aria-labelledby="role-title"
       aria-describedby="role-description role-preview-note"
       onCancel={(event) => {
@@ -84,7 +84,7 @@ export function RoleSelectionDialog({ onConfirm }: RoleSelectionDialogProps) {
         </p>
         <button
           type="submit"
-          className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:#e6eaf0] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
+          className="w-full min-h-[50px] border-0 rounded-[9px] py-3 px-[14px] flex items-center justify-center gap-3 [background:var(--brand)] text-[color:var(--on-brand)] text-[12px] font-semibold mt-5 [&:disabled]:[background:var(--surface-soft)] [&:disabled]:text-muted [&:disabled]:cursor-not-allowed"
           disabled={!selected}
         >
           تأیید نقش و ادامهٔ پیش‌نمایش <ArrowLeft size={18} aria-hidden="true" />

@@ -1,10 +1,19 @@
 import http from "node:http";
+import { handleAdminFixture, resetAdminFixture } from "./admin-backend.mjs";
 let requests = [];
 const saved = new Map();
 let menu;
 let tier;
 let dashboardScenario;
 let dashboardCalls = [];
+let templateScenario = "csv";
+let templateCalls = [];
+let importScenario = "warnings";
+let importCalls = [];
+let buildingScenario = "normal";
+let buildingCalls = [];
+let buildingFeatureScenario;
+let contextDelayMilliseconds = 0;
 const revokedTokens = new Set();
 const availableContexts = [
   {
@@ -34,6 +43,201 @@ const send = (res, status, body) => {
 };
 http
   .createServer(async (req, res) => {
+    if (await handleAdminFixture(req, res)) return;
+    if (req.url.startsWith("/_test/building-feature/") && req.method === "POST") {
+      buildingFeatureScenario = req.url.split("/").pop();
+      return send(res, 200, { ok: true });
+    }
+    if (req.url.startsWith("/_test/current-building/") && req.method === "POST") {
+      buildingScenario = req.url.split("/").pop();
+      buildingCalls = [];
+      return send(res, 200, { ok: true });
+    }
+    if (req.url === "/_test/current-building-calls") return send(res, 200, buildingCalls);
+    if (req.url === "/api/v1/buildings/current") {
+      buildingCalls.push({
+        authorization: req.headers.authorization,
+        contextCode: req.headers["x-context-code"],
+      });
+      if (buildingScenario === "failure")
+        return send(res, 503, { success: false, message: "Internal service failure" });
+      if (buildingScenario === "malformed")
+        return send(res, 200, { success: true, data: { id: "test-building", unitCount: "bad" } });
+      const withContact = buildingScenario === "contact";
+      const emptyBuilding = buildingScenario === "empty-building";
+      return send(res, 200, {
+        success: true,
+        statusCode: 200,
+        data: {
+          id: buildingScenario === "wrong-building" ? "another-building" : "test-building",
+          code: "BLD-10002",
+          unitCount: emptyBuilding ? 0 : 5,
+          name: "ساختمان نمونه",
+          nameEn: "Sample building",
+          type: 1,
+          typeLabel: "مسکونی",
+          provinceId: 35,
+          cityId: null,
+          city: withContact ? "تهران" : null,
+          district: null,
+          address: "خیابان نمونه",
+          postalCode: withContact ? "1234567890" : null,
+          phone: withContact ? "02112345678" : null,
+          details: {
+            totalLandArea: null,
+            totalBuiltArea: null,
+            constructionYear: null,
+            totalFloorsCount: null,
+            totalUnitsCount: emptyBuilding ? 0 : 5,
+            elevatorCount: 0,
+            structureType: null,
+            structureTypeLabel: "ناشناس",
+            heatingSystem: null,
+            heatingSystemLabel: "نامشخص",
+            coolingSystem: null,
+            coolingSystemLabel: null,
+            ownershipDocumentStatus: null,
+          },
+          schematic:
+            buildingScenario === "no-schematic"
+              ? null
+              : emptyBuilding
+                ? []
+                : [
+                    {
+                      id: "u1",
+                      number: "101",
+                      floor: 1,
+                      block: { id: "b1", name: "1" },
+                      occupancy: "tenant",
+                    },
+                    {
+                      id: "u2",
+                      number: "102",
+                      floor: 1,
+                      block: { id: "b1", name: "1" },
+                      occupancy: "vacant",
+                    },
+                    {
+                      id: "u3",
+                      number: "221",
+                      floor: 2,
+                      block: { id: "b2", name: "2" },
+                      occupancy: "owner",
+                    },
+                    {
+                      id: "u4",
+                      number: "222",
+                      floor: 2,
+                      block: { id: "b2", name: "2" },
+                      occupancy: "vacant",
+                    },
+                    {
+                      id: "u5",
+                      number: "301",
+                      floor: 1,
+                      block: { id: "b3", name: "3" },
+                      occupancy: "tenant",
+                    },
+                  ],
+        },
+      });
+    }
+    if (req.url.startsWith("/_test/import/") && req.method === "POST") {
+      importScenario = req.url.split("/").pop();
+      importCalls = [];
+      return send(res, 200, { ok: true });
+    }
+    if (req.url === "/_test/import-calls") return send(res, 200, importCalls);
+    if (req.url.startsWith("/api/v1/buildings/imports") && req.method === "POST") {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const body = Buffer.concat(chunks).toString("utf8");
+      importCalls.push({
+        path: req.url,
+        body,
+        contentType: req.headers["content-type"],
+        authorization: req.headers.authorization,
+        contextCode: req.headers["x-context-code"],
+      });
+      if (importScenario === "forbidden")
+        return send(res, 403, { success: false, message: "اجازه ورود فایل ندارید" });
+      if (importScenario === "already-completed")
+        return send(res, 409, {
+          success: false,
+          message: "اطلاعات اولیه این ساختمان قبلاً ثبت نهایی شده است.",
+          errors: [{ message: "INITIAL_IMPORT_ALREADY_COMPLETED" }],
+        });
+      if (req.url.endsWith("/commit")) {
+        if (importScenario === "conflict")
+          return send(res, 409, {
+            success: false,
+            message: "عضویت را اصلاح کنید",
+            data: { membershipConflicts: [{}] },
+          });
+        return send(res, 200, { success: true, data: { status: "completed" } });
+      }
+      if (importScenario === "failure")
+        return send(res, 422, {
+          success: false,
+          message: "فایل معتبر نیست",
+          errors: [{ message: "ستون نام یافت نشد", row_number: 1 }],
+        });
+      return send(res, 201, {
+        success: true,
+        data: {
+          id: "job-123",
+          status: "parsed",
+          fileName: "residents.xlsx",
+          totalRows: 5,
+          validRows: importScenario === "errors" ? 3 : 5,
+          errorRows: importScenario === "errors" ? 2 : 0,
+          hasErrors: importScenario === "errors",
+          hasWarnings: true,
+          errors:
+            importScenario === "errors"
+              ? [{ message: "موبایل مالک نامعتبر است", row_number: 2 }]
+              : [],
+          warnings: [{ message: "مالک نامشخص است", row_number: 6 }],
+          membershipConflicts: [],
+        },
+      });
+    }
+    if (req.url === "/_test/resident-template-calls") return send(res, 200, templateCalls);
+    if (req.url.startsWith("/_test/resident-template/") && req.method === "POST") {
+      templateScenario = req.url.split("/").pop();
+      return send(res, 200, { ok: true });
+    }
+    if (req.url === "/api/v1/buildings/templates/residents" && req.method === "GET") {
+      templateCalls.push({
+        authorization: req.headers.authorization,
+        contextCode: req.headers["x-context-code"],
+      });
+      if (templateScenario === "error") return send(res, 503, { message: "Private diagnostic" });
+      if (templateScenario === "forbidden") return send(res, 403, { message: "Forbidden" });
+      if (templateScenario === "missing") return send(res, 404, { message: "Missing template" });
+      if (templateScenario === "json") return send(res, 200, { success: true, data: {} });
+      if (templateScenario === "html") {
+        res.writeHead(200, { "Content-Type": "text/html" });
+        return res.end("<html>Login</html>");
+      }
+      if (templateScenario === "empty") {
+        res.writeHead(200, { "Content-Type": "text/csv", "Content-Length": "0" });
+        return res.end();
+      }
+      const csv = Buffer.from("\uFEFFنام,نام خانوادگی,واحد\r\nنمونه,آزمایشی,1\r\n");
+      const reply = () => {
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition":
+            templateScenario === "unicode"
+              ? "attachment; filename*=UTF-8''" + encodeURIComponent("ساکنان نمونه.csv")
+              : 'attachment; filename="residents-template.csv"',
+        });
+        res.end(csv);
+      };
+      return templateScenario === "slow" ? setTimeout(reply, 650) : reply();
+    }
     if (req.url.startsWith("/_test/dashboard-guide/") && req.method === "POST") {
       dashboardScenario = req.url.split("/").pop();
       dashboardCalls = [];
@@ -289,8 +493,17 @@ http
       });
     }
     if (req.url === "/health") return send(res, 200, { ok: true });
+    if (req.url.startsWith("/_test/context-delay/") && req.method === "POST") {
+      contextDelayMilliseconds = Number(req.url.split("/").pop()) || 0;
+      return send(res, 200, { ok: true });
+    }
     if (req.url === "/_test/requests") return send(res, 200, requests);
     if (req.url === "/_test/reset" && req.method === "POST") {
+      resetAdminFixture();
+      contextDelayMilliseconds = 0;
+      buildingScenario = "normal";
+      buildingCalls = [];
+      buildingFeatureScenario = undefined;
       requests = [];
       saved.clear();
       menu = undefined;
@@ -298,6 +511,10 @@ http
       dashboardScenario = undefined;
       dashboardCalls = [];
       revokedTokens.clear();
+      templateScenario = "csv";
+      templateCalls = [];
+      importScenario = "warnings";
+      importCalls = [];
       return send(res, 200, { ok: true });
     }
     if (req.url.startsWith("/_test/tier/") && req.method === "POST") {
@@ -369,6 +586,8 @@ http
         message: "احراز هویت لازم است",
       });
     if (req.url.startsWith("/api/v1/contexts")) {
+      if (req.method === "GET" && contextDelayMilliseconds)
+        await new Promise((resolve) => setTimeout(resolve, contextDelayMilliseconds));
       const token = req.headers.authorization;
       if (
         ![
@@ -440,21 +659,66 @@ http
               "building.details",
               "finance.advanced",
               "parking",
-            ].map((key) => [
-              key,
-              {
-                enabled: !!tier && !(tier === "limited" && key === "ticket"),
-                planCode: ["finance.base", "manage_tools"].includes(key) ? "BASIC" : "BRONZE",
-                config:
-                  key === "finance.base"
-                    ? {
-                        income_basic: tier !== "limited",
-                        reports_basic: tier !== "limited",
-                        statistics_basic: tier !== "limited",
-                      }
-                    : {},
-              },
-            ]),
+            ].flatMap((key) => {
+              if (key === "unit.details" && buildingFeatureScenario === "schematic-only")
+                return [[key, { enabled: false }]];
+              if (key === "building.details") {
+                if (buildingFeatureScenario === "schematic-only")
+                  return [
+                    [
+                      key,
+                      {
+                        enabled: true,
+                        planCode: "BRONZE",
+                        config: { basic: false, details: false, schematic: true },
+                      },
+                    ],
+                  ];
+                if (buildingFeatureScenario === "schematic-disabled")
+                  return [
+                    [
+                      key,
+                      {
+                        enabled: true,
+                        planCode: "BRONZE",
+                        config: { basic: true, details: true, schematic: false },
+                      },
+                    ],
+                  ];
+                if (buildingFeatureScenario === "denied")
+                  return [
+                    [
+                      key,
+                      {
+                        enabled: false,
+                        planCode: "BRONZE",
+                        config: { basic: true, details: true, schematic: true },
+                      },
+                    ],
+                  ];
+                if (buildingFeatureScenario === "expired")
+                  return [[key, { enabled: true, expiresAt: "2020-01-01T00:00:00Z" }]];
+              }
+              return [
+                [
+                  key,
+                  {
+                    enabled: !!tier && !(tier === "limited" && key === "ticket"),
+                    planCode: ["finance.base", "manage_tools"].includes(key) ? "BASIC" : "BRONZE",
+                    config:
+                      key === "finance.base"
+                        ? {
+                            income_basic: tier !== "limited",
+                            reports_basic: tier !== "limited",
+                            statistics_basic: tier !== "limited",
+                          }
+                        : key === "manage_tools" && tier === "no-import"
+                          ? { bld_excel_import: false }
+                          : {},
+                  },
+                ],
+              ];
+            }),
           ),
           navigation:
             menu ??

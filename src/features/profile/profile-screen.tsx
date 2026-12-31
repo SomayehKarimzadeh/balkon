@@ -7,6 +7,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { LogoutButton } from "@/features/auth/logout/logout-dialog";
 import { ApiError } from "@/services/api-error";
 import type { UserProfile } from "@/types/profile";
+import { displayDate } from "@/lib/display-date";
 function display(value: string | number | null | undefined) {
   return value == null || value === "" ? "ثبت نشده" : String(value);
 }
@@ -34,7 +35,7 @@ function ProfileAvatar({ profile }: { profile: UserProfile }) {
   const safeUrl = url && (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url)) ? url : null;
   if (!safeUrl || failedUrl === safeUrl) return null;
   return (
-    <div className="grid place-items-center shrink-0 w-[76px] h-[76px] rounded-[22px] overflow-hidden [background:var(--brand-soft)] text-brand text-[26px] [font-weight:750] [&_img]:w-full [&_img]:h-full [&_img]:[object-fit:cover] max-[701px]:w-[60px] max-[701px]:h-[60px] max-[701px]:rounded-[16px]">
+    <div className="grid place-items-center shrink-0 w-[76px] h-[76px] rounded-[22px] overflow-hidden [background:var(--brand-soft)] text-link text-[26px] [font-weight:750] [&_img]:w-full [&_img]:h-full [&_img]:[object-fit:cover] max-[701px]:w-[60px] max-[701px]:h-[60px] max-[701px]:rounded-[16px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={safeUrl}
@@ -47,7 +48,7 @@ function ProfileAvatar({ profile }: { profile: UserProfile }) {
 }
 function RoleList({ roles }: { roles: string[] }) {
   return roles.length ? (
-    <div className="flex flex-wrap gap-[6px] mt-[6px] [&_span]:rounded-[8px] [&_span]:py-[3px] [&_span]:px-[10px] [&_span]:text-brand [&_span]:[background:var(--brand-soft)] [&_span]:text-[12px] [&_span]:[overflow-wrap:anywhere]">
+    <div className="flex flex-wrap gap-[6px] mt-[6px] [&_span]:rounded-[8px] [&_span]:py-[3px] [&_span]:px-[10px] [&_span]:text-link [&_span]:[background:var(--brand-soft)] [&_span]:text-[12px] [&_span]:[overflow-wrap:anywhere]">
       {roles.map((role, index) => (
         <span key={`${role}-${index}`}>{role}</span>
       ))}
@@ -100,18 +101,21 @@ function ProfileDetails({ profile }: { profile: UserProfile }) {
         </span>
       </section>
       <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[18px] max-[701px]:grid-cols-[minmax(0,_1fr)]">
-        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-white p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-brand max-[701px]:p-4">
+        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-surface p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-link max-[701px]:p-4">
           <h2>اطلاعات هویتی</h2>
           <dl className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 m-0 max-[381px]:grid-cols-[minmax(0,_1fr)]">
             <ProfileField label="نام" value={profile.firstName} />
             <ProfileField label="نام خانوادگی" value={profile.lastName} />
             <ProfileField label="کد ملی" value={profile.nationalCode} ltr />
-            <ProfileField label="تاریخ تولد" value={profile.birthDate} ltr />
+            <ProfileField
+              label="تاریخ تولد"
+              value={profile.birthDate ? displayDate(profile.birthDate) : null}
+            />
             <ProfileField label="جنسیت (کد ثبت‌شده)" value={profile.gender} />
             <ProfileField label="شناسه کاربری" value={profile.id} ltr />
           </dl>
         </section>
-        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-white p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-brand max-[701px]:p-4">
+        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-surface p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-link max-[701px]:p-4">
           <h2>اطلاعات تماس</h2>
           <dl className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 m-0 max-[381px]:grid-cols-[minmax(0,_1fr)]">
             <ProfileField label="شماره موبایل اصلی" value={profile.mobile} ltr />
@@ -120,7 +124,7 @@ function ProfileDetails({ profile }: { profile: UserProfile }) {
             <ProfileField label="ایمیل" value={profile.email} ltr />
           </dl>
         </section>
-        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-white p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-brand max-[701px]:p-4">
+        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-surface p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-link max-[701px]:p-4">
           <h2>نقش‌ها و وضعیت حساب</h2>
           <div className="[&_h3]:text-muted [&_h3]:text-[12px] mb-[15px]">
             <h3>نقش‌های اصلی</h3>
@@ -134,12 +138,12 @@ function ProfileDetails({ profile }: { profile: UserProfile }) {
             <ProfileField label="وضعیت حساب (کد ثبت‌شده)" value={profile.status} />
           </dl>
         </section>
-        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-white p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-brand max-[701px]:p-4">
+        <section className="min-w-0 rounded-[16px] [border:1px_solid_var(--line)] bg-surface p-[22px] [&_h2]:text-[17px] [&_h2]:[font-weight:750] [&_h2]:mb-[18px] [&_h2]:text-link max-[701px]:p-4">
           <h2>توضیحات و تنظیمات</h2>
           <p className="text-muted text-[13px] [overflow-wrap:anywhere] [white-space:pre-wrap]">
             {display(profile.description)}
           </p>
-          <details className="mt-4 [border-top:1px_solid_var(--line)] pt-3 [&_summary]:text-brand [&_summary]:[font-weight:650] [&_summary]:text-[13px] [&_pre]:[white-space:pre-wrap] [&_pre]:[overflow-wrap:anywhere] [&_pre]:max-h-[280px] [&_pre]:overflow-auto [&_pre]:text-[12px] [&_pre]:p-3 [&_pre]:[background:var(--brand-soft)] [&_pre]:rounded-[8px]">
+          <details className="mt-4 [border-top:1px_solid_var(--line)] pt-3 [&_summary]:text-link [&_summary]:[font-weight:650] [&_summary]:text-[13px] [&_pre]:[white-space:pre-wrap] [&_pre]:[overflow-wrap:anywhere] [&_pre]:max-h-[280px] [&_pre]:overflow-auto [&_pre]:text-[12px] [&_pre]:p-3 [&_pre]:[background:var(--brand-soft)] [&_pre]:rounded-[8px]">
             <summary>تنظیمات فعلی حساب</summary>
             <Settings value={profile.settingsJson} />
           </details>
@@ -174,7 +178,7 @@ export function ProfileScreen() {
           <>
             <button
               type="button"
-              className="ms-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white px-2 text-[13px]! font-semibold! text-brand shadow-sm transition hover:border-brand hover:bg-slate-50 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:px-4"
+              className="ms-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-surface px-2 text-[13px]! font-semibold! text-link shadow-sm transition hover:border-brand hover:bg-soft active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:px-4"
               aria-label="به‌روزرسانی اطلاعات"
               title="به‌روزرسانی اطلاعات"
               aria-busy={profile.isFetching}
@@ -194,7 +198,7 @@ export function ProfileScreen() {
             </button>
             <LogoutButton
               compact
-              className="min-h-11 shrink-0 justify-center! gap-1! rounded-xl border! border-solid! border-red-200! bg-red-50! px-3! text-[13px]! font-semibold! text-red-700! shadow-sm transition hover:border-red-300! hover:bg-red-100! active:scale-[0.98] sm:px-4!"
+              className="min-h-11 shrink-0 justify-center! gap-1! rounded-xl border! border-solid! border-line! bg-danger-soft! px-3! text-[13px]! font-semibold! text-danger! shadow-sm transition hover:border-line! hover:bg-danger-soft! active:scale-[0.98] sm:px-4!"
             />
           </>
         )}
@@ -205,7 +209,7 @@ export function ProfileScreen() {
       </div>
       {profile.isPending ? (
         <div
-          className="grid [justify-items:center] text-center gap-3 min-h-[260px] [align-content:center] p-6 [border:1px_solid_var(--line)] rounded-[16px] text-brand [&_h2]:text-[19px] [&_h2]:font-bold [&_p]:text-muted [&_p]:max-w-[420px] [&_p]:text-[14px]"
+          className="grid [justify-items:center] text-center gap-3 min-h-[260px] [align-content:center] p-6 [border:1px_solid_var(--line)] rounded-[16px] text-link [&_h2]:text-[19px] [&_h2]:font-bold [&_p]:text-muted [&_p]:max-w-[420px] [&_p]:text-[14px]"
           role="status"
         >
           <LoaderCircle size={30} className="animate-spin motion-reduce:animate-none" />
@@ -214,7 +218,7 @@ export function ProfileScreen() {
         </div>
       ) : profile.isError ? (
         <div
-          className="grid [justify-items:center] text-center gap-3 min-h-[260px] [align-content:center] p-6 [border:1px_solid_var(--line)] rounded-[16px] text-brand [&_h2]:text-[19px] [&_h2]:font-bold [&_p]:text-muted [&_p]:max-w-[420px] [&_p]:text-[14px]"
+          className="grid [justify-items:center] text-center gap-3 min-h-[260px] [align-content:center] p-6 [border:1px_solid_var(--line)] rounded-[16px] text-link [&_h2]:text-[19px] [&_h2]:font-bold [&_p]:text-muted [&_p]:max-w-[420px] [&_p]:text-[14px]"
           role="alert"
         >
           <CircleAlert size={32} />

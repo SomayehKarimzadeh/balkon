@@ -1,254 +1,261 @@
 "use client";
 import { useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Check,
-  Download,
-  FileSpreadsheet,
-  Info,
-  LoaderCircle,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, FileSpreadsheet, LoaderCircle, UploadCloud } from "lucide-react";
+import type { BuildingImportIssue, BuildingImportReview } from "@/types/building-import";
+import { displayDate } from "@/lib/display-date";
+import { importIssues } from "@/lib/building-import";
+import { userErrorMessage } from "@/lib/user-error-message";
 import { Modal } from "../shared/modal";
-import { parseCsvPreview } from "./csv-preview";
-export function SetupDialog({ onClose }: { onClose: () => void }) {
+import { ResidentTemplateDownload } from "./resident-template-download";
+import { ImportFeedback } from "./import-feedback";
+
+export function SetupDialog({
+  onClose,
+  contextCode,
+  canImport = true,
+}: {
+  onClose: () => void;
+  contextCode?: string;
+  canImport?: boolean;
+}) {
   const [file, setFile] = useState<File | null>(null);
-  const [rows, setRows] = useState<string[][]>([]);
+  const [review, setReview] = useState<BuildingImportReview | null>(null);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
+  const [issues, setIssues] = useState<BuildingImportIssue[]>([]);
   const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const selection = useRef(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [completed, setCompleted] = useState(false);
+  const running = useRef(false);
+  const router = useRouter();
+  const queryClient = useQueryClient();
   function chooseFile(next?: File) {
-    selection.current++;
-    setRows([]);
-    setStatus("");
+    if (running.current) return;
+    setReview(null);
+    setIssues([]);
     setError("");
-    setBusy(false);
-    if (!next) {
-      setFile(null);
-      return;
-    }
+    setFile(null);
+    if (!next) return;
     if (!/\.(csv|xlsx|xls)$/i.test(next.name)) {
-      setFile(null);
       setError("فایل CSV یا اکسل انتخاب کنید.");
       return;
     }
-    if (next.size > 5 * 1024 * 1024) {
-      setFile(null);
-      setError("حجم فایل باید حداکثر ۵ مگابایت باشد.");
+    if (!next.size || next.size > 5 * 1024 * 1024) {
+      setError("فایل نباید خالی باشد و حجم آن باید حداکثر ۵ مگابایت باشد.");
       return;
     }
     setFile(next);
   }
-  async function preview() {
-    if (!file) return;
-    if (!/\.csv$/i.test(file.name)) {
-      setError("پیش‌نمایش اکسل هنوز فعال نیست؛ برای بررسی اطلاعات، خروجی CSV انتخاب کنید.");
+  async function send(commit: boolean) {
+    if (
+      running.current ||
+      !canImport ||
+      !contextCode ||
+      !file ||
+      (commit && (!review || review.hasErrors || review.status !== "parsed"))
+    )
       return;
-    }
-    const current = selection.current;
+    running.current = true;
     setBusy(true);
     setError("");
+    setIssues([]);
     try {
-      const parsed = parseCsvPreview(await file.text());
-      if (current !== selection.current) return;
-      setRows(parsed);
-      setStatus("پیش‌نمایش آماده است. در این نسخه، اطلاعات در سرور ثبت نمی‌شود.");
-    } catch (error) {
-      if (current === selection.current)
-        setError(error instanceof Error ? error.message : "فایل قابل‌خواندن نیست.");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("contextCode", contextCode);
+      const response = await fetch(
+        commit
+          ? `/api/buildings/imports/${encodeURIComponent(review!.id)}/commit`
+          : "/api/buildings/imports",
+        {
+          method: "POST",
+          ...(commit
+            ? {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contextCode }),
+              }
+            : { body: form }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setIssues(importIssues(result.errors));
+        throw new Error(
+          userErrorMessage(result.message, "درخواست انجام نشد. دوباره وضعیت فایل را بررسی کنید."),
+        );
+      }
+      if (commit) {
+        setCompleted(true);
+        await queryClient.invalidateQueries();
+        router.refresh();
+      } else setReview(result.data);
+    } catch (failure) {
+      setError(
+        userErrorMessage(
+          failure instanceof Error ? failure.message : null,
+          "ارتباط قطع شد؛ نتیجه درخواست مشخص نیست. وضعیت ساختمان را بررسی کنید.",
+        ),
+      );
     } finally {
-      if (current === selection.current) setBusy(false);
+      running.current = false;
+      setBusy(false);
     }
   }
   return (
     <Modal
       compact
+      preventClose={busy}
       title="راه‌اندازی سریع ساختمان"
-      description="اطلاعات واحدها را با فایل نمونه آماده کنید و پیش‌نمایش آن را ببینید."
+      description="فایل ساکنان را ارسال کنید، نتیجه را بخوانید و سپس ثبت نهایی را بزنید."
       onClose={onClose}
     >
-      <div className="grid gap-[14px] p-[18px] max-[601px]:py-[18px] max-[601px]:px-4 max-[601px]:gap-4">
-        <ol
-          className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2 list-none p-0 m-0 [&_li]:flex [&_li]:items-center [&_li]:gap-[7px] [&_li]:text-[color:#4b5e73] [&_li]:text-[14px] [&_li]:[border-bottom:2px_solid_#e8edf4] [&_li]:pb-[14px] [&_li[data-active=true]]:text-[color:#2563eb] [&_li[data-active=true]]:[border-color:#2563eb] [&_li[data-active=true]]:font-bold [&_li[data-active=true]_.ui-setup-stepNumber]:[background:#eaf2ff] max-[601px]:[&_li]:flex-col max-[601px]:[&_li]:text-center max-[601px]:[&_li]:text-[14px]"
-          aria-label="مراحل ورود اطلاعات"
-        >
-          {["دریافت و تکمیل نمونه", "انتخاب فایل", "بررسی اطلاعات"].map((label, index) => {
-            const active = rows.length > 0 ? 2 : file ? 1 : 0;
-            return (
-              <li
-                key={label}
-                data-active={index <= active}
-                aria-current={index === active ? "step" : undefined}
-              >
-                <span className="ui-setup-stepNumber grid place-items-center shrink-0 w-[25px] h-[25px] rounded-[50%] [background:#f0f4f9]">
-                  {index < active ? (
-                    <Check size={14} aria-hidden="true" />
-                  ) : (
-                    (index + 1).toLocaleString("fa-IR")
-                  )}
-                </span>
-                {label}
-              </li>
-            );
-          })}
-        </ol>
-        <div className="flex items-center gap-3 [border:1px_solid_#e2e8f0] p-4 rounded-[14px] [&_>_svg]:text-[color:#258268] [&_>_svg]:shrink-0 [&_>_div]:flex-1 [&_strong]:text-[15px] [&_strong]:text-[color:#233e59] [&_p]:text-[14px] [&_p]:text-[color:#4b5e73] [&_p]:leading-[1.9] [&_p]:mt-1 max-[601px]:flex-wrap max-[601px]:[&_.ui-setup-button]:w-full">
-          <FileSpreadsheet size={28} aria-hidden="true" />
-          <div>
-            <strong>فایل نمونه CSV</strong>
-            <p>
-              ستون‌های آماده برای ساختمان، بلوک، طبقه و واحد؛ در اکسل تکمیل و با فرمت CSV ذخیره
-              کنید.
-            </p>
-          </div>
-          <a
-            className="ui-setup-button [&:focus-visible]:[outline:3px_solid_#93b8f5] [&:focus-visible]:[outline-offset:3px] inline-flex items-center justify-center min-h-[44px] gap-[7px] [border:1px_solid_#dce4ef] rounded-[10px] py-[9px] px-[14px] bg-white text-[color:#304c67] text-[15px] font-semibold cursor-pointer no-underline [&:hover]:[background:#f4f7fb]"
-            href="/templates/building-template.csv"
-            download
-          >
-            <Download size={16} aria-hidden="true" />
-            دانلود فایل نمونه
-          </a>
-        </div>
-        <label
-          className="relative flex items-center flex-col justify-center gap-3 min-h-[148px] [border:2px_dashed_#cbd9ec] rounded-[16px] [background:#fafcff] p-4 text-center cursor-pointer [&:hover]:[background:#eff6ff] [&:hover]:[border-color:#2563eb] [&[data-dragging=true]]:[background:#eff6ff] [&[data-dragging=true]]:[border-color:#2563eb] [&:focus-within]:[outline:3px_solid_#93b8f5] [&:focus-within]:[outline-offset:3px] [&_strong]:text-[14px] [&_strong]:text-[color:#233e59] [&_small]:text-[14px] [&_small]:text-[color:#4b5e73] [&_small]:leading-[1.8] [&_input]:absolute [&_input]:[inset:0] [&_input]:w-full [&_input]:h-full [&_input]:opacity-[0] [&_input]:cursor-pointer"
-          data-dragging={dragging}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            chooseFile(event.dataTransfer.files[0]);
-          }}
-        >
-          <span className="grid place-items-center w-[54px] h-[54px] [border:1px_solid_#dce8fa] rounded-[16px] text-[color:#2563eb] bg-white">
-            <UploadCloud size={27} aria-hidden="true" />
-          </span>
-          <strong>
-            {file ? "برای تغییر فایل کلیک کنید" : "فایل اطلاعات ساختمان را اینجا رها کنید"}
-          </strong>
-          <small>یا برای انتخاب فایل کلیک کنید</small>
-          <small id="setup-file-help">CSV، XLSX یا XLS · حداکثر ۵ مگابایت</small>
-          <input
-            type="file"
-            ref={inputRef}
-            accept=".csv,.xlsx,.xls"
-            aria-label="فایل اطلاعات ساختمان"
-            aria-describedby="setup-file-help"
-            aria-invalid={!!error}
-            onChange={(event) => chooseFile(event.target.files?.[0])}
-          />
-        </label>
-        {file && (
-          <div className="flex items-center gap-3 [border:1px_solid_#cfe4dc] rounded-[14px] p-[14px] [background:#f5fbf8] text-[color:#258268] [&_>_div]:flex-1 [&_>_div]:min-w-0 [&_strong]:block [&_strong]:[overflow-wrap:anywhere] [&_strong]:text-[15px] [&_small]:block [&_small]:mt-1 [&_small]:text-[14px] [&_small]:text-[color:#60748b]">
-            <FileSpreadsheet size={25} aria-hidden="true" />
-            <div>
-              <strong dir="auto">{file.name}</strong>
-              <small>
-                {(file.size / 1024).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلوبایت
-                · {rows.length ? "بررسی‌شده" : "آماده بررسی"}
-              </small>
-            </div>
-            <button
-              type="button"
-              className="[&:focus-visible]:[outline:3px_solid_#93b8f5] [&:focus-visible]:[outline-offset:3px] grid place-items-center min-w-[44px] min-h-[44px] border-0 rounded-[10px] bg-white text-[color:#4b5e73] cursor-pointer"
-              aria-label="حذف فایل انتخاب‌شده"
-              onClick={() => {
-                chooseFile();
-                if (inputRef.current) {
-                  inputRef.current.value = "";
-                  inputRef.current.focus();
-                }
-              }}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        <p className="flex items-start gap-2 text-[14px] leading-[1.9] text-[color:#60748b] [&_svg]:shrink-0 [&_svg]:mt-[3px]">
-          <Info size={16} aria-hidden="true" />
-          در این نسخه فقط پیش‌نمایش CSV فعال است؛ اطلاعات در سرور ثبت نمی‌شود. برای فایل اکسل، ابتدا
-          خروجی CSV بگیرید.
-        </p>
-        {error && (
-          <p className="text-[color:#b34f55] text-[11px]" role="alert">
-            {error}
-          </p>
-        )}
-        {rows.length > 0 && (
-          <section aria-label="نتیجه بررسی فایل">
-            <div className="flex items-center justify-between gap-2 mb-[10px] text-[15px] text-[color:#233e59] [&_span]:text-[14px] [&_span]:text-[color:#4b5e73]">
-              <strong>پیش‌نمایش اطلاعات</strong>
-              <span>حداکثر ۵ ردیف نخست</span>
-            </div>
-            <div
-              className="max-h-[220px] overflow-auto [border:1px_solid_var(--border)] rounded-[8px] [&_table]:border-collapse [&_table]:w-full [&_table]:text-[10px] [&_th]:[border:1px_solid_var(--border)] [&_th]:p-2 [&_th]:whitespace-nowrap [&_th]:text-start [&_td]:[border:1px_solid_var(--border)] [&_td]:p-2 [&_td]:whitespace-nowrap [&_td]:text-start [&_th]:[background:#eef3f8]"
-              tabIndex={0}
-              role="region"
-              aria-label="پیش‌نمایش اطلاعات CSV"
-            >
-              <table>
-                <caption className="sr-only">پنج ردیف نخست فایل انتخاب‌شده</caption>
-                <thead>
-                  <tr>
-                    {rows[0].map((cell, index) => (
-                      <th key={index} scope="col">
-                        {cell}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(1).map((row, index) => (
-                    <tr key={index}>
-                      {row.map((cell, index) => (
-                        <td key={index}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-        {status && (
-          <p
-            className="text-[11px] py-[10px] px-3 rounded-[8px] [background:#edf5f0] text-[color:#408064]"
+      <div className="grid min-w-0 gap-4 p-4 sm:p-5">
+        {completed ? (
+          <section
             role="status"
+            className="rounded-2xl border border-line bg-success-soft p-5 text-success"
           >
-            {status}
-          </p>
+            <CheckCircle2 className="mb-3" aria-hidden="true" />
+            <h3 className="text-lg font-bold">اطلاعات ساختمان ثبت شد</h3>
+            <p className="mt-2 text-base leading-8">
+              اطلاعات واحدها و ساکنان در ساختمان انتخاب‌شده ثبت شد.
+            </p>
+          </section>
+        ) : (
+          <>
+            <ol
+              aria-label="مراحل ورود اطلاعات"
+              className="grid grid-cols-3 gap-2 text-center text-sm text-muted"
+            >
+              {["دریافت نمونه", "ارسال فایل", "بررسی و ثبت"].map((label, index) => (
+                <li
+                  key={label}
+                  aria-current={(review ? 2 : file ? 1 : 0) === index ? "step" : undefined}
+                  className="border-b-2 border-line pb-3 aria-[current=step]:border-blue-600 aria-[current=step]:font-bold aria-[current=step]:text-link"
+                >
+                  {label}
+                </li>
+              ))}
+            </ol>
+            <section className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-4">
+              <FileSpreadsheet className="text-success" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold">فایل نمونه اطلاعات ساکنان</h3>
+                <p className="mt-1 text-sm leading-7 text-muted">
+                  اطلاعات را مطابق ستون‌های نمونه تکمیل کنید.
+                </p>
+              </div>
+              <ResidentTemplateDownload />
+            </section>
+            <label
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                chooseFile(event.dataTransfer.files[0]);
+              }}
+              className="relative grid min-h-40 min-w-0 cursor-pointer place-items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-info-soft/50 p-5 text-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-blue-600"
+            >
+              <UploadCloud size={32} className="text-link" aria-hidden="true" />
+              <strong className="text-base">
+                {file ? "برای تغییر فایل کلیک کنید" : "انتخاب فایل اطلاعات ساختمان"}
+              </strong>
+              <span className="text-sm leading-7 text-muted">
+                فایل را انتخاب کنید یا اینجا رها کنید
+                <br />
+                CSV، XLSX یا XLS · حداکثر ۵ مگابایت
+              </span>
+              <input
+                disabled={busy}
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                aria-label="فایل اطلاعات ساختمان"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait"
+                onChange={(event) => chooseFile(event.target.files?.[0])}
+              />
+            </label>
+            {file && (
+              <p
+                dir="auto"
+                className="rounded-xl bg-soft p-3 text-sm text-ink [overflow-wrap:anywhere]"
+              >
+                {file.name}
+              </p>
+            )}
+            <p className="text-sm leading-7 text-muted">
+              ارسال فایل فقط برای بررسی است. اطلاعات پس از زدن «ثبت نهایی اطلاعات» ثبت می‌شوند.
+            </p>
+            {!contextCode && (
+              <p role="alert" className="text-sm leading-7 text-warning">
+                برای ارسال فایل، ساختمان را در حساب مدیریتی انتخاب کنید.
+              </p>
+            )}
+            {contextCode && !canImport && (
+              <p
+                role="alert"
+                className="rounded-xl bg-warning-soft p-4 text-sm leading-7 text-warning"
+              >
+                ورود اطلاعات از فایل در دسترسی فعلی این ساختمان فعال نیست. فایل نمونه قابل دریافت
+                است؛ برای ارسال، مجوز ورود اکسل باید فعال باشد.
+              </p>
+            )}
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl bg-danger-soft p-4 text-base leading-8 text-danger"
+              >
+                {error}
+              </p>
+            )}
+            <ImportFeedback review={review} requestErrors={issues} />
+            {review && !review.hasErrors && review.status === "parsed" && (
+              <section className="rounded-xl border border-line bg-info-soft p-4">
+                <h3 className="text-base font-bold">آماده ثبت نهایی</h3>
+                <p className="mt-2 text-sm leading-7">
+                  تاریخ شروع سکونت، تاریخ ثبت امروز ({displayDate(new Date().toISOString())}) خواهد
+                  بود.{" "}
+                  {review.hasWarnings
+                    ? "با خواندن هشدارها می‌توانید ثبت نهایی را انجام دهید."
+                    : "برای ثبت واحدها و ساکنان دکمه زیر را بزنید."}
+                </p>
+              </section>
+            )}
+          </>
         )}
       </div>
-      <footer className="flex justify-end gap-[10px] py-4 px-6 [border-top:1px_solid_#e8edf4] [background:#fafcff] max-[601px]:py-[14px] max-[601px]:px-4 max-[601px]:[&_.ui-setup-button]:flex-1">
+      <footer className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-line bg-surface p-4">
         <button
           type="button"
-          className="ui-setup-button [&:focus-visible]:[outline:3px_solid_#93b8f5] [&:focus-visible]:[outline-offset:3px] inline-flex items-center justify-center min-h-[44px] gap-[7px] [border:1px_solid_#dce4ef] rounded-[10px] py-[9px] px-[14px] bg-white text-[color:#304c67] text-[15px] font-semibold cursor-pointer no-underline [&:hover]:[background:#f4f7fb]"
+          disabled={busy}
           onClick={onClose}
+          className="min-h-12 rounded-xl border border-line px-4 text-base focus-visible:outline-3 focus-visible:outline-blue-600 disabled:opacity-50"
         >
-          بستن
+          {completed ? "تمام" : "بستن"}
         </button>
-        <button
-          type="button"
-          className="ui-setup-button [&:focus-visible]:[outline:3px_solid_#93b8f5] [&:focus-visible]:[outline-offset:3px] inline-flex items-center justify-center min-h-[44px] gap-[7px] [border:1px_solid_#dce4ef] rounded-[10px] py-[9px] px-[14px] bg-white text-[color:#304c67] text-[15px] font-semibold cursor-pointer no-underline [&:hover]:[background:#f4f7fb] [background:#2563eb] [border-color:#2563eb] text-white [&:hover]:[background:#1d4ed8] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-not-allowed"
-          onClick={preview}
-          disabled={!file || busy}
-          aria-busy={busy}
-        >
-          {busy ? (
-            <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <ArrowLeft size={16} aria-hidden="true" />
-          )}
-          {busy ? "در حال بررسی…" : "پیش‌نمایش اطلاعات"}
-        </button>
+        {!completed && (
+          <button
+            type="button"
+            disabled={
+              busy ||
+              !file ||
+              !contextCode ||
+              !canImport ||
+              !!review?.hasErrors ||
+              (!!review && review.status !== "parsed")
+            }
+            onClick={() => void send(!!review)}
+            aria-busy={busy}
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#153c60] px-4 text-base font-bold text-white hover:bg-[#0e2d49] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          >
+            {busy && <LoaderCircle size={20} className="animate-spin" aria-hidden="true" />}
+            {busy
+              ? "در حال پردازش؛ لطفاً صبر کنید…"
+              : review
+                ? review.hasWarnings
+                  ? "ثبت نهایی با وجود هشدارها"
+                  : "ثبت نهایی اطلاعات"
+                : "ارسال و بررسی فایل"}
+          </button>
+        )}
       </footer>
     </Modal>
   );

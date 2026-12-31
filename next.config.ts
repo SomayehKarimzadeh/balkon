@@ -10,6 +10,8 @@ const connectSources =
     : "'self'";
 
 const nextConfig: NextConfig = {
+  // output: "export",
+  // trailingSlash: true,
   allowedDevOrigins: devHosts,
   poweredByHeader: false,
   reactStrictMode: true,
@@ -34,6 +36,17 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "same-origin" },
+        ],
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

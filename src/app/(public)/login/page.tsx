@@ -4,7 +4,7 @@ import { routes } from "@/config/routes";
 import { ContextSelectionDialog } from "@/features/auth/contexts/context-selection-dialog";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Layers3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Layers3 } from "lucide-react";
 import Image from "next/image";
 import { brandAssets } from "@/lib/brand";
 import { LoginForm } from "@/features/auth/login/login-form";
@@ -41,14 +41,14 @@ export default async function LoginPage({
     >
       <div className="grid grid-cols-[1.05fr_1fr] min-h-[660px] max-w-[1080px] mx-auto [border:1px_solid_var(--line)] rounded-[20px] overflow-hidden [box-shadow:0_15px_55px_#0b2b4c08] max-[801px]:grid-cols-[1fr] max-[801px]:max-w-[510px] max-[801px]:min-h-[0] max-[521px]:rounded-[13px]">
         <section
-          className="py-8 px-12 bg-white max-[1101px]:px-[30px] max-[801px]:[padding:28px_35px_30px] max-[521px]:[padding:22px_20px_25px]"
+          className="py-8 px-12 bg-surface max-[1101px]:px-[30px] max-[801px]:[padding:28px_35px_30px] max-[521px]:[padding:22px_20px_25px]"
           aria-labelledby="login-title"
         >
           <Link
             href="/"
             className="inline-flex items-center gap-[9px] text-muted text-[11px] [&:hover]:text-[color:var(--brand-strong)]"
           >
-            بازگشت به صفحهٔ اصلی <ArrowLeft size={16} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" /> بازگشت به صفحهٔ اصلی
           </Link>
           <div className="mt-7 [&_h1]:text-[30px] [&_h1]:font-extrabold [&_h1]:tracking-[-0.8px] [&_h1]:leading-[1.8] [&_h1]:mt-[6px] [&_>_p]:text-[12px] [&_>_p]:text-muted [&_>_p]:mt-[7px] [&_>_p]:leading-[2] max-[1101px]:[&_h1]:text-[27px] max-[801px]:[&_h1]:text-[30px] max-[521px]:mt-6 max-[521px]:[&_h1]:text-[25px] max-[521px]:[&_>_p]:text-[11px]">
             <span className="section-label inline-flex items-center gap-[9px] text-[color:var(--brand-strong)] text-[12px] [font-weight:550]">
@@ -87,7 +87,7 @@ export default async function LoginPage({
             aria-hidden="true"
           >
             <div className="absolute w-[215px] h-[215px] [border:1px_solid_#c6a05a2e] [background:#c6a05a08] rounded-[50%] [outline:1px_solid_#c6a05a15] [outline-offset:22px]" />
-            <div className="relative grid place-items-center py-[15px] px-8 [background:#fffaf3] [border:1px_solid_#d6bd89] rounded-[18px] [box-shadow:0_16px_40px_#03142630]">
+            <div className="relative grid place-items-center py-[15px] px-8 [background:var(--surface-soft)] [border:1px_solid_var(--line)] rounded-[18px] [box-shadow:0_16px_40px_#03142630]">
               <Image
                 {...brandAssets.logo}
                 alt=""
